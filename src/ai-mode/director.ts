@@ -68,11 +68,11 @@ import { assetView, mockAudio, mockImage } from '../panel/screens/studio';
 import { bestModels } from '../panel/screens/common';
 import { h, clear, put } from '../panel/dom';
 import { assetRuleFromBrief, referenceUrl } from '../director/brief-media';
-import { styleFromPlan } from '../project/style-from';
+import { styleFromPlan } from '../workspace-rules/style-from';
 import type { AssetSlot } from '../project/workspace';
 import type { Chat, SheetPart, Turn } from '../project/video-memory';
 import type { VideoPlan } from '../video-plan';
-import type { AiHost } from './host';
+import type { AiHost } from '../host-api/ai-host';
 import {
   canvasSummary,
   findLayer,
@@ -1121,12 +1121,12 @@ export class Director {
           // check's frames (both drawn off screen by the editor's renderer).
           frames: async (p) => {
             status.textContent = this.#line('plan.checkingFrames');
-            const { sampleGraphics } = await import('../ui/sample-frames');
+            const { sampleGraphics } = await import('./sample-frames');
             return sampleGraphics(p, { signal: stop.signal });
           },
           visionFrames: async (p) => {
             status.textContent = this.#line('plan.lookingFrames');
-            const { planFrames } = await import('../ui/sample-frames');
+            const { planFrames } = await import('./sample-frames');
             const { browserRenderFrames } = await import('../ui/render-frames');
             // Through the shared tools (renderFrames), drawn by the browser.
             return planFrames(p, {

@@ -5,6 +5,7 @@ import { checkPolicy, checkMotion, checkFxCode } from './policy';
 import { validatePreset } from './preset';
 import { resolveRecipe } from './recipe';
 import { checkComposition } from './composition';
+import { checkFontFile } from './font';
 import { controlValues } from './controls';
 import { checkStyleKit } from './style';
 export interface CheckOptions {
@@ -128,10 +129,6 @@ export function checkPack(input: unknown, options: CheckOptions): PackResult {
       needsRuntimeCheck: false,
     };
     try {
-      if (record.type === 'font')
-        throw Error(
-          'Font is not supported in Creator Pack v1; fonts are phase 2.',
-        );
       const parsed = itemSchema.safeParse(names(rawItem));
       if (!parsed.success) throw Error(issues(parsed.error));
       const item = parsed.data;
@@ -167,6 +164,8 @@ export function checkPack(input: unknown, options: CheckOptions): PackResult {
             packItems: [...idCounts.keys()],
           }),
         );
+      } else if (item.type === 'font') {
+        checkFontFile(item.data);
       } else if (item.type === 'composition') {
         result.reasons.push(...checkComposition(item.data.spec, fullIds));
         result.needsRuntimeCheck = true;

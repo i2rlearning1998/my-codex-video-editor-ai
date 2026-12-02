@@ -1,0 +1,1209 @@
+{
+ "format": "video-plan",
+ "version": 3,
+ "meta": {
+  "title": "Circumference (v8 hybrid, new treatment)",
+  "language": "hi",
+  "aspect": "9:16",
+  "fps": 30,
+  "build": "timeline"
+ },
+ "feel": {
+  "palette": {
+   "background": "#f1ede4",
+   "text": "#2b2b2b",
+   "accent": "#f0a03c"
+  },
+  "headingFont": "Poppins",
+  "bodyFont": "Poppins",
+  "transition": "crossfade"
+ },
+ "overlays": [
+  {
+   "id": "tag",
+   "kind": "text",
+   "text": "पृथ्वी का Circumference",
+   "at": {
+    "x": 32,
+    "y": 4.8
+   },
+   "enter": "none",
+   "fontSize": 56,
+   "weight": 700,
+   "color": "#3b1f00",
+   "highlight": "#f0a03c",
+   "width": 74
+  },
+  {
+   "id": "logo",
+   "kind": "shape",
+   "shape": "ellipse",
+   "enter": "none",
+   "at": {
+    "x": 88,
+    "y": 5.6
+   },
+   "width": 14,
+   "height": 7.88,
+   "color": "#12b5a0",
+   "stroke": "#0b3b36",
+   "strokeWidth": 4
+  },
+  {
+   "id": "logo-i2r",
+   "kind": "text",
+   "text": "I2R",
+   "at": {
+    "x": 88,
+    "y": 5.3
+   },
+   "enter": "none",
+   "fontSize": 56,
+   "weight": 800,
+   "color": "#ffffff",
+   "width": 14
+  },
+  {
+   "id": "logo-name",
+   "kind": "text",
+   "text": "Learning Solutions",
+   "at": {
+    "x": 88,
+    "y": 9.3
+   },
+   "enter": "none",
+   "fontSize": 22,
+   "weight": 600,
+   "color": "#2b2b2b",
+   "width": 26
+  }
+ ],
+ "narrationTrack": {
+  "query": "narration full",
+  "volume": 1
+ },
+ "scenes": [
+  {
+   "id": "main",
+   "title": "Circumference",
+   "durationHint": 126.2,
+   "layers": [
+    {
+     "id": "bg",
+     "kind": "kit",
+     "kit": "background-solid"
+    },
+    {
+     "id": "stick",
+     "kind": "shape",
+     "shape": "rectangle",
+     "start": 0,
+     "duration": 6.6,
+     "enter": "pop",
+     "exit": "fade",
+     "at": {
+      "x": 50,
+      "y": 50
+     },
+     "width": 4.6,
+     "height": 46,
+     "color": "#a8773f",
+     "stroke": "#3d2610",
+     "strokeWidth": 5,
+     "move": {
+      "to": {
+       "x": 50,
+       "y": 54.5
+      },
+      "start": 1.5,
+      "duration": 0.5,
+      "easing": "ease-in-out"
+     }
+    },
+    {
+     "id": "arrow1",
+     "kind": "block",
+     "block": "ink-mark",
+     "start": 1.0,
+     "duration": 2.0,
+     "enter": "none",
+     "exit": "none",
+     "params": {
+      "kind": "curved-arrow",
+      "x": 64,
+      "y": 21,
+      "size": 17,
+      "rotation": 200,
+      "color": "#b8372f",
+      "start": 0,
+      "drawTime": 0.9,
+      "lineWidth": 5,
+      "fadeOutAt": 1.7
+     }
+    },
+    {
+     "id": "globea",
+     "kind": "block",
+     "block": "earth-globe",
+     "start": 2.0,
+     "duration": 5.2,
+     "enter": "none",
+     "exit": "fade",
+     "params": {
+      "cx": 50,
+      "cy": 54,
+      "radius": 31,
+      "lon0": 85,
+      "lat0": 12,
+      "lon1": 25,
+      "lat1": 18,
+      "spinAt": 1.4,
+      "spinDur": 2.4,
+      "appearAt": 0,
+      "dotRingAt": 1.0,
+      "pinAt": 3.1
+     }
+    },
+    {
+     "id": "qmark",
+     "kind": "block",
+     "block": "ink-mark",
+     "start": 3.0,
+     "duration": 2.6,
+     "enter": "none",
+     "exit": "fade",
+     "params": {
+      "kind": "question",
+      "x": 50,
+      "y": 24,
+      "size": 8,
+      "color": "#b8372f",
+      "start": 0
+     }
+    },
+    {
+     "id": "alex",
+     "kind": "text",
+     "text": "Alexandria",
+     "at": {
+      "x": 50,
+      "y": 15
+     },
+     "start": 5.0,
+     "duration": 2.0,
+     "fontSize": 55,
+     "weight": 600,
+     "color": "#b8645a",
+     "enter": "fade",
+     "exit": "fade"
+    },
+    {
+     "id": "lib",
+     "kind": "media",
+     "mediaIntent": {
+      "query": "library eratosthenes",
+      "type": "photo"
+     },
+     "start": 6.0,
+     "duration": 15.0,
+     "width": 100,
+     "height": 99.95,
+     "at": {
+      "x": 50,
+      "y": 50
+     },
+     "enter": "fade",
+     "exit": "fade"
+    },
+    {
+     "id": "wash1",
+     "kind": "shape",
+     "shape": "rectangle",
+     "start": 6.0,
+     "duration": 15.0,
+     "enter": "fade",
+     "exit": "fade",
+     "at": {
+      "x": 50,
+      "y": 50
+     },
+     "width": 100,
+     "height": 100,
+     "color": "#ffffff",
+     "opacity": 0.38
+    },
+    {
+     "id": "name",
+     "kind": "text",
+     "text": "Eratosthenes",
+     "at": {
+      "x": 50,
+      "y": 15
+     },
+     "start": 7.0,
+     "duration": 3.2,
+     "fontSize": 65,
+     "weight": 600,
+     "color": "#ffffff",
+     "enter": "fade",
+     "exit": "fade",
+     "outline": "#7a5f4b"
+    },
+    {
+     "id": "globeb",
+     "kind": "block",
+     "block": "earth-globe",
+     "start": 10.5,
+     "duration": 8.5,
+     "enter": "none",
+     "exit": "fade",
+     "params": {
+      "cx": 50,
+      "cy": 28,
+      "radius": 20,
+      "lon0": 100,
+      "lat0": 12,
+      "lon1": 15,
+      "lat1": 18,
+      "spinAt": 0,
+      "spinDur": 4.5,
+      "appearAt": 0.3,
+      "axesAt": 0.6,
+      "ringAt": 4.6,
+      "centerText": "Circumference?",
+      "textAt": 5.4,
+      "dotRingAt": 5.6
+     }
+    },
+    {
+     "id": "tb-big",
+     "kind": "shape",
+     "shape": "ellipse",
+     "start": 18.3,
+     "duration": 2.3,
+     "enter": "pop",
+     "exit": "fade",
+     "at": {
+      "x": 32,
+      "y": 24
+     },
+     "width": 56,
+     "height": 31.5,
+     "color": "#ffffff",
+     "stroke": "#2b2b2b",
+     "strokeWidth": 4
+    },
+    {
+     "id": "tb-rider",
+     "kind": "media",
+     "mediaIntent": {
+      "query": "rider camel cutout",
+      "type": "photo"
+     },
+     "start": 18.5,
+     "duration": 2.1,
+     "width": 46,
+     "height": 25.88,
+     "at": {
+      "x": 32,
+      "y": 24
+     },
+     "enter": "pop",
+     "exit": "none"
+    },
+    {
+     "id": "tb-s1",
+     "kind": "shape",
+     "shape": "ellipse",
+     "start": 18.6,
+     "duration": 2.0,
+     "enter": "pop",
+     "exit": "fade",
+     "at": {
+      "x": 60,
+      "y": 45
+     },
+     "width": 4.5,
+     "height": 2.53,
+     "color": "#ffffff",
+     "stroke": "#2b2b2b",
+     "strokeWidth": 4
+    },
+    {
+     "id": "tb-s2",
+     "kind": "shape",
+     "shape": "ellipse",
+     "start": 18.8,
+     "duration": 1.9,
+     "enter": "pop",
+     "exit": "fade",
+     "at": {
+      "x": 66,
+      "y": 49
+     },
+     "width": 8,
+     "height": 4.5,
+     "color": "#ffffff",
+     "stroke": "#2b2b2b",
+     "strokeWidth": 4
+    },
+    {
+     "id": "tb-s3",
+     "kind": "shape",
+     "shape": "ellipse",
+     "start": 19.0,
+     "duration": 1.8,
+     "enter": "pop",
+     "exit": "fade",
+     "at": {
+      "x": 72,
+      "y": 54
+     },
+     "width": 15,
+     "height": 8.44,
+     "color": "#ffffff",
+     "stroke": "#2b2b2b",
+     "strokeWidth": 4
+    },
+    {
+     "id": "tb-globe",
+     "kind": "media",
+     "mediaIntent": {
+      "query": "globe earth",
+      "type": "photo"
+     },
+     "start": 19.1,
+     "duration": 1.7,
+     "width": 12,
+     "height": 6.75,
+     "at": {
+      "x": 72,
+      "y": 54
+     },
+     "enter": "pop",
+     "exit": "none"
+    },
+    {
+     "id": "mapa",
+     "kind": "block",
+     "block": "story-map",
+     "start": 20.2,
+     "duration": 4.0,
+     "enter": "none",
+     "exit": "fade",
+     "params": {
+      "lon0": 12,
+      "lat0": 14,
+      "span0": 100,
+      "lon1": 32,
+      "lat1": 27,
+      "span1": 22,
+      "moveAt": 0.2,
+      "moveDur": 2.4,
+      "routeAt": 1.8,
+      "routeDur": 1.6,
+      "fadeInDur": 0.5
+     }
+    },
+    {
+     "id": "mb-big",
+     "kind": "shape",
+     "shape": "ellipse",
+     "start": 20.5,
+     "duration": 3.3,
+     "enter": "pop",
+     "exit": "fade",
+     "at": {
+      "x": 38,
+      "y": 30
+     },
+     "width": 30,
+     "height": 16.88,
+     "color": "#ffffff",
+     "stroke": "#2b2b2b",
+     "strokeWidth": 4,
+     "move": {
+      "to": {
+       "x": 46,
+       "y": 66
+      },
+      "start": 0.5,
+      "duration": 2.6,
+      "easing": "ease-in-out"
+     }
+    },
+    {
+     "id": "mb-rider",
+     "kind": "media",
+     "mediaIntent": {
+      "query": "rider camel cutout",
+      "type": "photo"
+     },
+     "start": 20.6,
+     "duration": 3.2,
+     "width": 26,
+     "height": 14.62,
+     "at": {
+      "x": 38,
+      "y": 30
+     },
+     "enter": "pop",
+     "exit": "none",
+     "move": {
+      "to": {
+       "x": 46,
+       "y": 66
+      },
+      "start": 0.4,
+      "duration": 2.6,
+      "easing": "ease-in-out"
+     }
+    },
+    {
+     "id": "street-wide",
+     "kind": "media",
+     "mediaIntent": {
+      "query": "street rider talking",
+      "type": "photo"
+     },
+     "start": 23.8,
+     "duration": 1.9,
+     "width": 100,
+     "height": 99.95,
+     "at": {
+      "x": 50,
+      "y": 50
+     },
+     "enter": "fade",
+     "exit": "none"
+    },
+    {
+     "id": "syene-t",
+     "kind": "text",
+     "text": "Syene",
+     "at": {
+      "x": 50,
+      "y": 9
+     },
+     "start": 24.0,
+     "duration": 1.5,
+     "fontSize": 70,
+     "weight": 700,
+     "color": "#ffffff",
+     "enter": "fade",
+     "exit": "fade",
+     "outline": "#7a5f4b"
+    },
+    {
+     "id": "street",
+     "kind": "media",
+     "mediaIntent": {
+      "query": "street rider talking",
+      "type": "photo"
+     },
+     "start": 25.0,
+     "duration": 39.0,
+     "width": 106,
+     "height": 105.94,
+     "at": {
+      "x": 50,
+      "y": 47
+     },
+     "enter": "fade",
+     "exit": "fade",
+     "poses": [
+      {
+       "query": "street rider pointing",
+       "start": 2
+      },
+      {
+       "query": "street rider talking",
+       "start": 6
+      },
+      {
+       "query": "street rider pointing",
+       "start": 13
+      },
+      {
+       "query": "street rider talking",
+       "start": 15.5
+      },
+      {
+       "query": "street rider pointing",
+       "start": 24
+      },
+      {
+       "query": "street rider talking",
+       "start": 28
+      },
+      {
+       "query": "street rider pouch",
+       "start": 33
+      },
+      {
+       "query": "street rider talking",
+       "start": 37.5
+      }
+     ]
+    },
+    {
+     "id": "panel1",
+     "kind": "block",
+     "block": "soft-panel",
+     "start": 24.8,
+     "duration": 11.4,
+     "enter": "fade",
+     "exit": "fade",
+     "params": {
+      "color": "#f1ede4",
+      "height": 38,
+      "soft": 9
+     }
+    },
+    {
+     "id": "june",
+     "kind": "text",
+     "text": "21st June",
+     "at": {
+      "x": 50,
+      "y": 19
+     },
+     "start": 25.2,
+     "duration": 2.4,
+     "fontSize": 55,
+     "weight": 600,
+     "color": "#222222",
+     "enter": "fade",
+     "exit": "fade"
+    },
+    {
+     "id": "dust1",
+     "kind": "block",
+     "block": "dust",
+     "start": 25.0,
+     "duration": 39.0,
+     "enter": "fade",
+     "exit": "fade",
+     "params": {
+      "count": 46,
+      "size": 0.5,
+      "opacity": 0.65,
+      "angle": -30
+     }
+    },
+    {
+     "id": "well",
+     "kind": "media",
+     "mediaIntent": {
+      "query": "well plank",
+      "type": "photo"
+     },
+     "start": 27.6,
+     "duration": 8.4,
+     "width": 52,
+     "height": 29.25,
+     "at": {
+      "x": 50,
+      "y": 20
+     },
+     "enter": "pop",
+     "exit": "fade"
+    },
+    {
+     "id": "wellb",
+     "kind": "block",
+     "block": "well-beam",
+     "start": 27.6,
+     "duration": 8.4,
+     "enter": "fade",
+     "exit": "fade",
+     "params": {
+      "cx": 50,
+      "cy": 20,
+      "radius": 12,
+      "sunY": 5,
+      "sunAt": 0.3,
+      "glowAt": 2.4,
+      "rippleAt": 3.0
+     }
+    },
+    {
+     "id": "panel2a",
+     "kind": "block",
+     "block": "soft-panel",
+     "start": 42.8,
+     "duration": 8.6,
+     "enter": "fade",
+     "exit": "fade",
+     "params": {
+      "color": "#f1ede4",
+      "height": 50,
+      "soft": 8
+     }
+    },
+    {
+     "id": "proof1",
+     "kind": "block",
+     "block": "angle-proof",
+     "start": 43.0,
+     "duration": 8.2,
+     "enter": "fade",
+     "exit": "fade",
+     "params": {
+      "cx": 50,
+      "cy": 33,
+      "radius": 30,
+      "dTheta": 16,
+      "stickLen": 12.5,
+      "raysAt": 0.3,
+      "sticksAt": 1.2,
+      "shadowAt": 2.4,
+      "tipAt": 3.8,
+      "normalsAt": -1,
+      "centreAt": -1,
+      "equalAt": -1,
+      "arcAt": -1
+     }
+    },
+    {
+     "id": "mapb",
+     "kind": "block",
+     "block": "story-map",
+     "start": 50.8,
+     "duration": 12.4,
+     "enter": "none",
+     "exit": "fade",
+     "params": {
+      "lon0": 31,
+      "lat0": 28.5,
+      "span0": 17,
+      "lon1": 31,
+      "lat1": 28.5,
+      "span1": 17,
+      "cy": 27,
+      "dotsAt": -1,
+      "routeAt": -1,
+      "fadeInDur": 0.5,
+      "fadeFrom": 46,
+      "fadeTo": 57
+     }
+    },
+    {
+     "id": "rm1",
+     "kind": "block",
+     "block": "route-measure",
+     "start": 50.8,
+     "duration": 12.4,
+     "enter": "none",
+     "exit": "fade",
+     "params": {
+      "lon": 31,
+      "lat": 28.5,
+      "span": 17,
+      "cy": 27,
+      "dotsAt": 0.1,
+      "walkAt": 1.0,
+      "walkDur": 3.6,
+      "lineAt": 5.2,
+      "crossAt": 6.2,
+      "flipAt": 10.4
+     }
+    },
+    {
+     "id": "desert",
+     "kind": "media",
+     "mediaIntent": {
+      "query": "desert horizon",
+      "type": "photo"
+     },
+     "start": 63.8,
+     "duration": 2.0,
+     "width": 150,
+     "height": 149.92,
+     "at": {
+      "x": 38,
+      "y": 38
+     },
+     "enter": "fade",
+     "exit": "none"
+    },
+    {
+     "id": "desert-stick",
+     "kind": "media",
+     "mediaIntent": {
+      "query": "desert measuring stick",
+      "type": "photo"
+     },
+     "start": 65.3,
+     "duration": 14.7,
+     "width": 150,
+     "height": 149.92,
+     "at": {
+      "x": 38,
+      "y": 38
+     },
+     "enter": "fade",
+     "exit": "fade"
+    },
+    {
+     "id": "dust2",
+     "kind": "block",
+     "block": "dust",
+     "start": 63.8,
+     "duration": 16.0,
+     "enter": "fade",
+     "exit": "fade",
+     "params": {
+      "count": 40,
+      "size": 0.45,
+      "opacity": 0.6,
+      "angle": -15,
+      "speed": 0.8
+     }
+    },
+    {
+     "id": "panel3",
+     "kind": "block",
+     "block": "soft-panel",
+     "start": 66.5,
+     "duration": 12.8,
+     "enter": "fade",
+     "exit": "fade",
+     "params": {
+      "color": "#f1ede4",
+      "height": 38,
+      "soft": 9
+     }
+    },
+    {
+     "id": "june2",
+     "kind": "text",
+     "text": "21st June",
+     "at": {
+      "x": 50,
+      "y": 19
+     },
+     "start": 64.2,
+     "duration": 2.8,
+     "fontSize": 55,
+     "weight": 600,
+     "color": "#222222",
+     "enter": "fade",
+     "exit": "fade"
+    },
+    {
+     "id": "stickd",
+     "kind": "block",
+     "block": "stick-diagram",
+     "start": 67.0,
+     "duration": 12.2,
+     "enter": "none",
+     "exit": "fade",
+     "params": {
+      "stickX": 50,
+      "groundY": 36,
+      "stickH": 24,
+      "angle": 26,
+      "sweepFrom": 52,
+      "stickAt": 0,
+      "groundAt": 0.6,
+      "rightAt": 1.5,
+      "shadowAt": 3.0,
+      "sweepDur": 1.6,
+      "arcAt": 5.0,
+      "protAt": 5.5,
+      "zoomAt": 6.8,
+      "zoomDur": 1.0,
+      "zoomOutAt": 10.2,
+      "zoomScale": 2.2,
+      "zoomY": 36,
+      "arrowAt": 8.0,
+      "countFrom": 15.4,
+      "countTo": 7.2,
+      "countAt": 6.7,
+      "countDur": 1.4,
+      "minAt": 10.8
+     }
+    },
+    {
+     "id": "lib2",
+     "kind": "media",
+     "mediaIntent": {
+      "query": "library eratosthenes",
+      "type": "photo"
+     },
+     "start": 79.8,
+     "duration": 19.2,
+     "width": 100,
+     "height": 99.95,
+     "at": {
+      "x": 50,
+      "y": 50
+     },
+     "enter": "fade",
+     "exit": "fade"
+    },
+    {
+     "id": "wash2",
+     "kind": "shape",
+     "shape": "rectangle",
+     "start": 79.8,
+     "duration": 19.2,
+     "enter": "fade",
+     "exit": "fade",
+     "at": {
+      "x": 50,
+      "y": 50
+     },
+     "width": 100,
+     "height": 100,
+     "color": "#ffffff",
+     "opacity": 0.38
+    },
+    {
+     "id": "mapc",
+     "kind": "block",
+     "block": "story-map",
+     "start": 81.6,
+     "duration": 4.4,
+     "enter": "none",
+     "exit": "fade",
+     "params": {
+      "lon0": 31,
+      "lat0": 28.5,
+      "span0": 17,
+      "lon1": 31,
+      "lat1": 28.5,
+      "span1": 17,
+      "cy": 27,
+      "dotsAt": -1,
+      "routeAt": -1,
+      "fadeInDur": 0.5,
+      "fadeFrom": 46,
+      "fadeTo": 57
+     }
+    },
+    {
+     "id": "rm2",
+     "kind": "block",
+     "block": "route-measure",
+     "start": 81.6,
+     "duration": 4.4,
+     "enter": "none",
+     "exit": "fade",
+     "params": {
+      "lon": 31,
+      "lat": 28.5,
+      "span": 17,
+      "cy": 27,
+      "dotsAt": 0.1,
+      "walkAt": -1,
+      "lineAt": 0.5,
+      "crossAt": -1,
+      "flipAt": 1.1
+     }
+    },
+    {
+     "id": "panell1",
+     "kind": "block",
+     "block": "soft-panel",
+     "start": 85.4,
+     "duration": 18.2,
+     "enter": "fade",
+     "exit": "fade",
+     "params": {
+      "color": "#f1ede4",
+      "height": 52,
+      "soft": 8
+     }
+    },
+    {
+     "id": "suns",
+     "kind": "block",
+     "block": "sun-scale",
+     "start": 85.8,
+     "duration": 6.0,
+     "enter": "fade",
+     "exit": "fade",
+     "params": {
+      "earthX": 17,
+      "y": 25,
+      "earthR": 11,
+      "pushAt": 1.2,
+      "pushDur": 2.6,
+      "textAt": 4.2
+     }
+    },
+    {
+     "id": "proof2",
+     "kind": "block",
+     "block": "angle-proof",
+     "start": 91.8,
+     "duration": 11.6,
+     "enter": "fade",
+     "exit": "fade",
+     "params": {
+      "cx": 50,
+      "cy": 34,
+      "radius": 31,
+      "dTheta": 16,
+      "stickLen": 12.5,
+      "raysAt": 0.2,
+      "sticksAt": 0.8,
+      "shadowAt": 1.6,
+      "tipAt": 2.6,
+      "normalsAt": 4.2,
+      "centreAt": 5.8,
+      "equalAt": 7.2,
+      "arcAt": 8.6
+     }
+    },
+    {
+     "id": "slices",
+     "kind": "block",
+     "block": "slice-circle",
+     "start": 103.4,
+     "duration": 11.0,
+     "enter": "fade",
+     "exit": "fade",
+     "params": {
+      "cx": 50,
+      "cy": 30,
+      "radius": 27,
+      "sliceAt": 0.3,
+      "fillAt": 1.6,
+      "fillDur": 5.0,
+      "eqAt": 6.6,
+      "totalAt": 8.0,
+      "actualAt": 10.0
+     }
+    },
+    {
+     "id": "lib3",
+     "kind": "media",
+     "mediaIntent": {
+      "query": "library eratosthenes",
+      "type": "photo"
+     },
+     "start": 112.8,
+     "duration": 13.4,
+     "width": 100,
+     "height": 99.95,
+     "at": {
+      "x": 50,
+      "y": 50
+     },
+     "enter": "fade",
+     "exit": "fade"
+    },
+    {
+     "id": "wash3",
+     "kind": "shape",
+     "shape": "rectangle",
+     "start": 112.8,
+     "duration": 13.4,
+     "enter": "fade",
+     "exit": "fade",
+     "at": {
+      "x": 50,
+      "y": 50
+     },
+     "width": 100,
+     "height": 100,
+     "color": "#ffffff",
+     "opacity": 0.38
+    },
+    {
+     "id": "globef",
+     "kind": "block",
+     "block": "earth-globe",
+     "start": 111.6,
+     "duration": 3.6,
+     "enter": "none",
+     "exit": "fade",
+     "params": {
+      "cx": 50,
+      "cy": 17,
+      "radius": 16,
+      "palette": "tan-blue",
+      "lon0": 20,
+      "lat0": 20,
+      "lon1": 20,
+      "lat1": 20,
+      "appearAt": 0,
+      "dotRingAt": 0.3,
+      "centerText": "Avg. Circumference = 40,075 Km",
+      "textAt": 0.6
+     }
+    },
+    {
+     "id": "globeg",
+     "kind": "block",
+     "block": "earth-globe",
+     "start": 114.4,
+     "duration": 7.2,
+     "enter": "none",
+     "exit": "fade",
+     "params": {
+      "cx": 50,
+      "cy": 22,
+      "radius": 55,
+      "palette": "tan-blue",
+      "lon0": 20,
+      "lat0": 25,
+      "lon1": 20,
+      "lat1": 25,
+      "appearAt": 0,
+      "meridianAt": 1.2,
+      "dotsAt": 1.0,
+      "fadeFrom": 36,
+      "fadeTo": 48
+     }
+    },
+    {
+     "id": "low",
+     "kind": "text",
+     "text": "Low longitude difference",
+     "at": {
+      "x": 50,
+      "y": 41
+     },
+     "start": 116.4,
+     "duration": 2.4,
+     "fontSize": 52,
+     "weight": 600,
+     "color": "#111111",
+     "enter": "fade",
+     "exit": "fade",
+     "highlight": "#ffffff"
+    },
+    {
+     "id": "high",
+     "kind": "text",
+     "text": "High longitude difference",
+     "at": {
+      "x": 50,
+      "y": 41
+     },
+     "start": 118.8,
+     "duration": 3.4,
+     "fontSize": 52,
+     "weight": 600,
+     "color": "#111111",
+     "enter": "fade",
+     "exit": "fade",
+     "highlight": "#ffffff"
+    },
+    {
+     "id": "q",
+     "kind": "block",
+     "block": "ink-mark",
+     "start": 119.5,
+     "duration": 2.0,
+     "enter": "none",
+     "exit": "fade",
+     "params": {
+      "kind": "question",
+      "x": 50,
+      "y": 27,
+      "size": 10,
+      "color": "#c0392b",
+      "start": 0
+     }
+    },
+    {
+     "id": "credit",
+     "kind": "text",
+     "text": "Created by I2R Learning Solutions",
+     "at": {
+      "x": 50,
+      "y": 92
+     },
+     "start": 115.0,
+     "duration": 11.0,
+     "fontSize": 39,
+     "weight": 600,
+     "color": "#ffffff",
+     "enter": "fade",
+     "exit": "fade",
+     "outline": "#7a5f4b"
+    },
+    {
+     "id": "endbg",
+     "kind": "shape",
+     "shape": "rectangle",
+     "start": 121.4,
+     "duration": 4.8,
+     "enter": "fade",
+     "exit": "none",
+     "at": {
+      "x": 50,
+      "y": 50
+     },
+     "width": 100,
+     "height": 100,
+     "color": "#f1ede4"
+    },
+    {
+     "id": "endglobe",
+     "kind": "block",
+     "block": "earth-globe",
+     "start": 121.4,
+     "duration": 4.8,
+     "enter": "none",
+     "exit": "none",
+     "params": {
+      "cx": 50,
+      "cy": 38,
+      "radius": 30,
+      "palette": "olive-teal",
+      "lon0": 20,
+      "lat0": 20,
+      "lon1": -340,
+      "lat1": 20,
+      "spinAt": 0.3,
+      "spinDur": 4.4,
+      "appearAt": 0.2,
+      "ringAt": 1.0
+     }
+    },
+    {
+     "id": "endt",
+     "kind": "text",
+     "text": "≈ 40,075 km",
+     "at": {
+      "x": 50,
+      "y": 66
+     },
+     "start": 122.6,
+     "duration": 3.6,
+     "fontSize": 109,
+     "weight": 800,
+     "color": "#1a1a1a",
+     "enter": "pop",
+     "exit": "none"
+    },
+    {
+     "id": "endt2",
+     "kind": "text",
+     "text": "पृथ्वी की परिधि",
+     "at": {
+      "x": 50,
+      "y": 74
+     },
+     "start": 123.2,
+     "duration": 3.0,
+     "fontSize": 70,
+     "weight": 600,
+     "color": "#444444",
+     "enter": "fade",
+     "exit": "none"
+    }
+   ]
+  }
+ ],
+ "captions": {
+  "enabled": false
+ },
+ "notes": "Hybrid: ChatGPT art + code graphics blocks, one timeline."
+}

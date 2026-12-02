@@ -3,7 +3,7 @@
 // config can carry `controls.captions = { engine, whisperModel }`; without it
 // the offline Whisper engine runs, with its multilingual default model (the
 // one that understands Hindi). The engine list shows only in Developer mode.
-import { libraryClient } from '../library-client';
+import { hostApi } from '../host-api';
 import { setLocalModelReady } from '../speech';
 import { setWhisperVariant, whisperVariant } from '../speech/models';
 import { refreshLocalEngines } from './local-engines';
@@ -17,7 +17,7 @@ export interface OwnerCaptionSettings {
 }
 
 export function ownerCaptionSettings(): OwnerCaptionSettings {
-  const raw = libraryClient().config()?.controls?.['captions'];
+  const raw = hostApi().library.catalog.config()?.controls?.['captions'];
   const record =
     raw && typeof raw === 'object' ? (raw as Record<string, unknown>) : {};
   const text = (value: unknown) =>

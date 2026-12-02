@@ -26,10 +26,11 @@ export const WRAPPER_DIRS = [
   'mcp-card',
   'site',
   'payments',
-  'ai-brief',
-  'training',
-  'features',
   'studio-engine',
+  'tools',
+  'kits',
+  'workspace-rules',
+  'wiring',
 ];
 export const WRAPPER_FILES = [
   'usage-report.ts',

@@ -23,7 +23,7 @@ it.each(Object.entries(expected))('checks example %s', (name, want) => {
   ).toEqual(want.statuses);
   if (want.reason) expect(result.report).toContain(want.reason);
 });
-it('reports partial acceptance, missing Hindi fallback, font rejection and duplicate ids', () => {
+it('reports partial acceptance, missing Hindi fallback, a font without a file and duplicate ids', () => {
   const value = read('shape.json'),
     shape = (value.items as Record<string, unknown>[])[0]!;
   const result = checkPack(
@@ -38,7 +38,7 @@ it('reports partial acceptance, missing Hindi fallback, font rejection and dupli
   );
   expect(result.items.map((i) => i.status)).toEqual(['warning', 'rejected']);
   expect(result.items[0]!.item?.name.hi).toBe('Kite');
-  expect(result.report).toContain('Font is not supported');
+  expect(result.report).toContain('data');
   expect(
     checkPack({ ...value, items: [shape, shape] }, options).items.every(
       (i) => i.status === 'rejected',
@@ -129,7 +129,7 @@ it('authoring examples are complete valid offline packs', () => {
   expect(doc.split('\n').length).toBeLessThan(400);
   const examples = [...doc.matchAll(/```json\n([\s\S]*?)\n```/g)];
   // T1 (D-254): one more worked example, the theme; B1: and the style.
-  expect(examples).toHaveLength(14);
+  expect(examples).toHaveLength(15);
   for (const m of examples) {
     const r = checkPack(m[1]!, {
       fxCatalog: [

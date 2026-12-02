@@ -1,6 +1,7 @@
 // P2-17: the user panel's entry (its own page, never part of the editor bundle).
 import '../ui/tokens.css';
 import './aurora.css';
+import '../kits/standard';
 import './panel.css';
 import './cinema.css';
 import './studio.css';

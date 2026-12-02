@@ -14,6 +14,7 @@ let current: HostApi = standaloneHostApi;
  */
 interface E2eHost {
   userId?: string;
+  context?: { category: string; type?: string } | null;
   run?: (tool: string, input: unknown) => Promise<unknown>;
 }
 function e2eHost(): E2eHost | undefined {
@@ -26,7 +27,13 @@ export const hostApi = (): HostApi => {
   if (!test) return current;
   return {
     ...current,
-    host: { ...current.host, userId: () => test.userId ?? null },
+    host: {
+      ...current.host,
+      userId: () => test.userId ?? null,
+      ...(test.context !== undefined
+        ? { libraryContext: () => test.context ?? null }
+        : {}),
+    },
     tools: test.run
       ? { ...current.tools, run: (tool, input) => test.run!(tool, input) }
       : current.tools,

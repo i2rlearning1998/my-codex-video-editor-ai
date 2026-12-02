@@ -6,7 +6,7 @@ import {
   catalogManifestSchema,
   signedManifestSchema,
   type CatalogManifest,
-} from './format';
+} from '../library/format';
 
 const bytes = (b64: string) =>
   Uint8Array.from(atob(b64), (c) => c.charCodeAt(0));

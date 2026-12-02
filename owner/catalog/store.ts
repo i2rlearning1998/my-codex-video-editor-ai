@@ -10,11 +10,8 @@ import {
   writeFileSync,
 } from 'node:fs';
 import path from 'node:path';
-import type {
-  CatalogCategory,
-  CatalogKind,
-} from '../../src/library-client/format';
-import type { CatalogConfig, Place } from '../../src/library-client/taxonomy';
+import type { CatalogCategory, CatalogKind } from '../../src/library/format';
+import type { CatalogConfig, Place } from '../../src/library/taxonomy';
 import { sha256Hex } from './keys';
 
 export interface StoredFile {

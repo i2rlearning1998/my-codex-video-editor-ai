@@ -5,7 +5,7 @@ import { spawnSync } from 'node:child_process';
 import { existsSync, readFileSync, readdirSync, statSync } from 'node:fs';
 import path from 'node:path';
 import { describe, expect, it } from 'vitest';
-import { FALLBACK_ITEMS } from '../../src/library-client/fallback';
+import { FALLBACK_ITEMS } from '../../src/library/fallback';
 import { BUILT_IN_THEMES } from '../../src/themes/themes';
 
 const files = (dir: string): string[] =>

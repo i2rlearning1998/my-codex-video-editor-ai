@@ -2,7 +2,7 @@
 // `brief/<id>` (OPFS, IndexedDB fallback), like My themes: never in a project
 // and never an undo step. Values are read back defensively.
 import type { MediaStore } from '../media/store';
-import { normalizeBriefForm, type BriefFormValues } from '../ai-brief/form';
+import { normalizeBriefForm, type BriefFormValues } from '../brief/form';
 
 export interface BriefItem {
   readonly id: string;

@@ -6,7 +6,7 @@ import {
   INLINE_LIMIT,
   categoryOf,
   type CatalogKind,
-} from '../../src/library-client/format';
+} from '../../src/library/format';
 import { canonicalJson, type Candidate, type ItemStore } from './store';
 import { sha256Hex } from './keys';
 import {

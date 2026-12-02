@@ -7,7 +7,8 @@
 // must change the middle frame (a warning for motion, a rejection for a
 // preset). Nothing touches the project.
 import { SYSTEM_FONTS } from '../render/text-style';
-import type { CreatorItem, StyleData } from '../creator-pack';
+import type { CreatorItem, FontData, StyleData } from '../creator-pack';
+import { fontBytes } from '../creator-pack/font';
 import { styleThumbnail } from './style-card';
 import type { LibraryItem } from '../library/schema';
 import type { RenderSource } from '../render/adapter';
@@ -38,7 +39,7 @@ export interface CheckDeps {
 }
 
 /** Kinds this build does not register yet (never silently dropped). */
-export const UNSUPPORTED_KINDS = new Set(['composition', 'font']);
+export const UNSUPPORTED_KINDS = new Set(['composition']);
 const W = 1280,
   H = 720;
 /** Spec 6 step 4: per frame and whole-check time budgets. */
@@ -474,6 +475,7 @@ export async function runtimeCheck(
     if (item.type === 'preset') return await checkPreset(item);
     if (item.type === 'theme') return checkTheme(item.data);
     if (item.type === 'style') return checkStyle(item.data, item.name.en);
+    if (item.type === 'font') return await checkFont(item.data, item.name.en);
     if (
       item.type === 'shape' ||
       item.type === 'text' ||
@@ -520,6 +522,49 @@ function checkStyle(data: StyleData, name: string): RuntimeResult {
       : [],
     thumbnail: styleThumbnail(data, name),
   };
+}
+/**
+ * Studio M1: a font item. The browser must be able to load the embedded
+ * file (a broken font is rejected before it reaches the picker); the card
+ * picture is a specimen drawn with the font.
+ */
+async function checkFont(data: FontData, name: string): Promise<RuntimeResult> {
+  if (typeof FontFace === 'undefined' || typeof document === 'undefined')
+    return { status: 'ok', reasons: [] };
+  const bytes = fontBytes(data);
+  const family = `aive-check-${Math.random().toString(36).slice(2, 10)}`;
+  const face = new FontFace(family, bytes.buffer as ArrayBuffer);
+  try {
+    await face.load();
+  } catch {
+    return {
+      status: 'rejected',
+      reasons: ['The browser could not read this font file.'],
+    };
+  }
+  document.fonts.add(face);
+  try {
+    const canvas = document.createElement('canvas');
+    canvas.width = 160;
+    canvas.height = 90;
+    const ctx = canvas.getContext('2d');
+    if (!ctx) return { status: 'ok', reasons: [] };
+    ctx.fillStyle = '#ffffff';
+    ctx.fillRect(0, 0, 160, 90);
+    ctx.fillStyle = '#111111';
+    ctx.font = `44px "${family}"`;
+    ctx.textBaseline = 'middle';
+    ctx.fillText('Aa', 14, 40);
+    ctx.font = `12px "${family}"`;
+    ctx.fillText(name.slice(0, 22), 14, 74);
+    return {
+      status: 'ok',
+      reasons: [],
+      thumbnail: canvas.toDataURL('image/png'),
+    };
+  } finally {
+    document.fonts.delete(face);
+  }
 }
 function checkTheme(data: {
   palette: Record<string, string | undefined>;

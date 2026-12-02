@@ -17,7 +17,7 @@ import { createMenu, placeMenuAt, type MenuController } from './context-menu';
 import { stockProvidersFor } from './services';
 /** Fired when the owner's provider list was loaded: stock pages redraw. */
 const KEYS_CHANGED = 'aive-stock-providers-changed';
-import { signedInUserId } from '../auth-gate';
+import { hostApi } from '../host-api';
 import { openModal, type ModalHandle } from './components/modal';
 import { diagnosticsButton } from './diagnostics';
 
@@ -250,10 +250,8 @@ export function mountStock(
 ): void {
   // ROUND-C1: the provider registry is loaded once (lazily); when it adds
   // or hides providers, the panel is drawn again.
-  void import('./registry-providers')
-    .then((m) =>
-      m.loadRegistryProviders(signedInUserId(window.localStorage) ?? 'local'),
-    )
+  void (hostApi().library.loadStock?.() ?? Promise.resolve(false))
+    .catch(() => false)
     .then((changed) => {
       registryLoaded = true;
       if (

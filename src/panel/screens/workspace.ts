@@ -25,7 +25,7 @@ import {
   type WsProject,
   type WsVideo,
 } from '../../project/workspace';
-import { styleFromTemplate } from '../../project/style-from';
+import { styleFromTemplate } from '../../workspace-rules/style-from';
 import { styleChat } from './style-chat';
 import { EXPORTS_KEY } from '../../usage-report';
 import { empty, limitAlert, when } from './common';

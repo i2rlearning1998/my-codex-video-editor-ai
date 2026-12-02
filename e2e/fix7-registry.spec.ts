@@ -19,7 +19,7 @@ const toolbarIds = async (page: import('@playwright/test').Page) =>
   );
 const registry = (page: import('@playwright/test').Page) =>
   page.evaluate(async () => {
-    const mod = (await import('/src/library-client/controls.ts' as string)) as {
+    const mod = (await import('/src/library/controls.ts' as string)) as {
       CONTROL_REGISTRY: { surface: string; id: string; types: string[] }[];
     };
     return mod.CONTROL_REGISTRY.filter((def) => def.surface === 'toolbar');
@@ -70,7 +70,7 @@ test('[FIX7-031] every top-level right-click entry for text and a shape can be s
   await page.goto('/');
   await hook(page);
   const defs = await page.evaluate(async () => {
-    const mod = (await import('/src/library-client/controls.ts' as string)) as {
+    const mod = (await import('/src/library/controls.ts' as string)) as {
       CONTROL_REGISTRY: { surface: string; id: string; types: string[] }[];
     };
     return mod.CONTROL_REGISTRY.filter((def) => def.surface === 'menu');

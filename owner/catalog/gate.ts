@@ -8,7 +8,7 @@ import path from 'node:path';
 import { checkPack } from '../../src/creator-pack/check';
 import type { CreatorItem } from '../../src/creator-pack/schemas';
 import { libraryItemSchema, type LibraryItem } from '../../src/library/schema';
-import { formatProblem } from '../../src/library-client/format';
+import { formatProblem } from '../../src/library/format';
 import type { RuntimeResult } from '../../src/ui/creator-checks';
 import type { MediaProbe } from '../gate/harness';
 import {

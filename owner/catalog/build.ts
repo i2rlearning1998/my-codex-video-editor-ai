@@ -27,8 +27,8 @@ import {
   type CategoryIndex,
   type FileRef,
   type SignedManifest,
-} from '../../src/library-client/format';
-import type { CatalogConfig, Place } from '../../src/library-client/taxonomy';
+} from '../../src/library/format';
+import type { CatalogConfig, Place } from '../../src/library/taxonomy';
 import { signBytes, sha256Hex, type CatalogKeys } from './keys';
 import {
   canonicalJson,

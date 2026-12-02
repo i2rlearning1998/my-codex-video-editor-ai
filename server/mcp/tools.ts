@@ -28,7 +28,7 @@ import {
   isOwnerEmail,
   styleOpen,
 } from '../../src/platform-config/resolve';
-import { styleFromTemplate } from '../../src/project/style-from';
+import { styleFromTemplate } from '../../src/workspace-rules/style-from';
 import { mediaCredits } from '../../src/director/build';
 import {
   fileMatches,
@@ -60,7 +60,7 @@ import { codeLayerCommands, codeRecord } from '../../src/code-layer/layer';
 import type { CodeLayer } from '../../src/core';
 import { setMixerVolume } from '../../src/audio/mixer';
 import { rememberStyle, styleOf, styleTools } from './style';
-import { styleFromPlan } from '../../src/project/style-from';
+import { styleFromPlan } from '../../src/workspace-rules/style-from';
 import { fillTemplate } from '../../src/director/style-check';
 import type { CardHost } from './card';
 import type { FrameStore } from './frames';

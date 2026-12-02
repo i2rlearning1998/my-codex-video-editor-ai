@@ -26,7 +26,7 @@ describe('Phase 1 library audit and docs', () => {
       /export const FONT_COMBINATIONS/,
     );
     // Reused, not invented: the catalog's payloads are the existing records.
-    const format = read('src/library-client/format.ts');
+    const format = read('src/library/format.ts');
     expect(format).toMatch(/LibraryItem|Creator Pack|Theme/);
   });
 

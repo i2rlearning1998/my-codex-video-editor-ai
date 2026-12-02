@@ -4,14 +4,24 @@
 // same `LibraryManifest` shape as before, so the panels hardly change.
 // A failure is reported, never thrown at start-up.
 import type { LibraryManifest } from './schema';
-import { libraryClient } from '../library-client';
+import { hostApi } from '../host-api';
+import { onScopeChange, scoped } from './scope';
 
 export function loadLibrary(): Promise<LibraryManifest> {
-  const client = libraryClient();
-  return client.ready.then(() => client.manifest());
+  const client = hostApi().library.catalog;
+  return client.ready.then(() => {
+    const manifest = client.manifest();
+    // The open template's context: matching items first, "Show all" lifts it.
+    return { ...manifest, items: scoped(manifest.items) };
+  });
 }
 
 /** Called after the catalog changed (a refresh found a new version). */
 export function onLibraryChange(listener: () => void): () => void {
-  return libraryClient().onChange(listener);
+  const stopCatalog = hostApi().library.catalog.onChange(listener);
+  const stopScope = onScopeChange(listener);
+  return () => {
+    stopCatalog();
+    stopScope();
+  };
 }

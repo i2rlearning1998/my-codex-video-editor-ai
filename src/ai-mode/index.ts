@@ -18,7 +18,7 @@ import { h, clear } from '../panel/dom';
 import { setLocale } from '../panel/strings';
 import type { Ctx } from '../panel/app';
 import { firstContentTime } from '../render/first-content';
-import type { AiHost, AiMode } from './host';
+import type { AiHost, AiMode } from '../host-api/ai-host';
 import { Director, type DirectorUi, type DrawerTab } from './director';
 import {
   findLayer,

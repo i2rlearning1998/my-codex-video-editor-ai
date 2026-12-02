@@ -1,10 +1,6 @@
 // Phase 1 library brief, P1-30: feature keys for later plans.
 import { describe, expect, it } from 'vitest';
-import {
-  FEATURE_KEYS,
-  featureState,
-  isEnabled,
-} from '../src/features/registry';
+import { FEATURE_KEYS, featureState, isEnabled } from '../src/ui/feature-gate';
 
 describe('feature registry', () => {
   it('[LIB-030] keys are unique and well formed, and every feature is on (no billing yet)', () => {

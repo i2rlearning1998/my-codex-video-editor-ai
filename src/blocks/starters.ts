@@ -1,7 +1,8 @@
 import { defineBlock } from './render';
 import { clamp, ease, easingNames, lerp, rngFor, spring } from './helpers';
 import type { ParamSpec, Params } from './types';
-import { graphicsBlocks } from './graphics';
+import type { BlockModule } from './types';
+import { kitBlocks, onKitsChange } from './kits';
 const num = (
   name: string,
   label: string,
@@ -251,11 +252,17 @@ export const kineticLetters = defineBlock(
     }
   },
 );
-export const blocks = Object.freeze([
+const starterBlocks: readonly BlockModule[] = Object.freeze([
   counter,
   particleBurst,
   dataPipeline,
   kineticLetters,
-  ...graphicsBlocks,
 ]);
-export const getBlock = (id: string) => blocks.find((b) => b.id === id);
+/** The starter blocks plus every registered kit's blocks (kept up to date). */
+const live: BlockModule[] = [...starterBlocks, ...kitBlocks()];
+export const blocks: readonly BlockModule[] = live;
+onKitsChange(() => {
+  live.length = 0;
+  live.push(...starterBlocks, ...kitBlocks());
+});
+export const getBlock = (id: string) => live.find((b) => b.id === id);

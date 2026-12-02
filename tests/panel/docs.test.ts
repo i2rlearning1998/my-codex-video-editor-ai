@@ -17,7 +17,7 @@ describe('P2-R1 integration and docs', () => {
       'src/cloud/backend.ts',
       'src/cloud/supabase.ts',
       'src/cloud/local.ts',
-      'src/ui/cloud-ui.ts',
+      'src/cloud/ui.ts',
       'supabase/config.toml',
       'owner/server/main.ts',
       'src/library-client/index.ts',

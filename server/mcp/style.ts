@@ -7,7 +7,7 @@
 import { createHash } from 'node:crypto';
 import { z } from 'zod';
 import type { PlatformConfig } from '../../src/platform-config';
-import { styleFromPlan } from '../../src/project/style-from';
+import { styleFromPlan } from '../../src/workspace-rules/style-from';
 import { emptyStyle, type StyleRecord } from '../../src/project/workspace';
 import { styleReply } from '../../src/director/style-chat';
 import type { McpToolSpec, ToolReply } from './index';

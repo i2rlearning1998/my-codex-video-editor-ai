@@ -16,7 +16,7 @@ import {
   categoryIndexSchema,
   signedManifestSchema,
   type CategoryIndex,
-} from '../../src/library-client/format';
+} from '../../src/library/format';
 import { verifyManifest } from '../../src/library-client/verify';
 import { generateKeys, sha256Hex, verifyBytes } from '../../owner/catalog/keys';
 import { seedCatalog, SEED_TIME } from '../../owner/catalog/seed';

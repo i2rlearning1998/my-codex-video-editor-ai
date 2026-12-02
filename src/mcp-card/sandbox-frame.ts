@@ -11,6 +11,7 @@
 // guard, and every name that reaches outside the drawing is shadowed.
 // Tier C free code runs through the free-code runtime as in the editor (its
 // own srcdoc child, its own guards and watchdog).
+import '../kits/standard';
 import type {
   FreeCodeOpenOptions,
   FreeCodeSession,

@@ -9,6 +9,12 @@
 import { drags, type DragPayload } from './drag-controller';
 import { t } from '../i18n';
 import { iconSvg } from './icons';
+import {
+  onScopeChange,
+  scopeHasSwitch,
+  scopeShowsAll,
+  setShowAll,
+} from '../library/scope';
 
 export interface BrowseCard {
   readonly id: string;
@@ -123,6 +129,30 @@ export function createBrowsePanel(
   search.className = 'browse-search-input';
   search.id = `browse-search-${options.id}`;
   searchRow.append(search);
+  // "Show all": the library lists what fits the open template first; this
+  // switch (only when the host knows the template's type) lists everything.
+  const scopeRow = document.createElement('label');
+  scopeRow.className = 'browse-scope';
+  const scopeBox = document.createElement('input');
+  scopeBox.type = 'checkbox';
+  scopeBox.className = 'browse-scope-input';
+  scopeBox.dataset.action = 'library-show-all';
+  const scopeText = document.createElement('span');
+  scopeText.textContent = t('library.showAll');
+  scopeRow.append(scopeBox, scopeText);
+  scopeRow.hidden = !scopeHasSwitch();
+  scopeBox.checked = scopeShowsAll();
+  scopeBox.onchange = () => setShowAll(scopeBox.checked);
+  const stopScope = onScopeChange(() => {
+    if (!scopeRow.isConnected && host !== document.body) {
+      // The panel was removed: stop listening.
+      stopScope();
+      return;
+    }
+    scopeRow.hidden = !scopeHasSwitch();
+    scopeBox.checked = scopeShowsAll();
+  });
+  searchRow.append(scopeRow);
   const viewport = document.createElement('div');
   viewport.className = 'browse-viewport';
   host.replaceChildren(header, searchRow, viewport);

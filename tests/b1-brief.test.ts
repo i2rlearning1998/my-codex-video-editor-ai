@@ -5,13 +5,13 @@ import {
   CREATOR_BRIEF_LIMIT,
   CREATOR_HEADER,
   buildAiBrief,
-} from '../src/ai-brief/brief';
+} from '../src/brief/brief';
 import {
   briefFilesText,
   briefSections,
   emptyBriefForm,
   normalizeBriefForm,
-} from '../src/ai-brief/form';
+} from '../src/brief/form';
 
 const authoring = readFileSync('docs/CREATOR-PACK-AUTHORING.md', 'utf8');
 const style = JSON.parse(

@@ -10,7 +10,7 @@ import { blockData, fxData } from './catalogs/data';
 import { compileBlock } from './vendor/blocks/sandbox/compile';
 import { validateParams } from './vendor/blocks/params';
 import type { ParamSpec } from './vendor/blocks/types';
-import { graphicsBlocks } from '../blocks/graphics';
+import { kitBlocks } from '../blocks/kits';
 export interface SpecIssue {
   path: string;
   message: string;
@@ -119,8 +119,8 @@ export function validateSpec(
             { version: b.version, params: b.params as readonly ParamSpec[] },
           ] as const,
       ),
-      // Graphics blocks live in the editor itself (src/blocks/graphics).
-      ...graphicsBlocks.map(
+      // Blocks of the registered kits (the Earth kit, ...).
+      ...kitBlocks().map(
         (b) =>
           [
             b.id,

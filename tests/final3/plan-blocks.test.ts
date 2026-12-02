@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { buildVideoFromPlan, validatePlan } from '../../src/video-plan';
-import { graphicsBlocks } from '../../src/blocks/graphics';
+import { graphicsBlocks } from '../../src/kits/earth';
 import { getBlock } from '../../src/blocks';
 
 // Graphics blocks (code layers) as plan layers: the plan names a block and

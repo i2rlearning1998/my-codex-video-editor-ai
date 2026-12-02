@@ -8,7 +8,7 @@ import { audioPlayButton, stopAudioPreview } from './components/audio-preview';
 import { formatNumber, getLanguage, t } from '../i18n';
 import { drags } from './drag-controller';
 import { iconSvg } from './icons';
-import type { CatalogEntry } from '../library-client/format';
+import type { CatalogEntry } from '../library/format';
 
 export interface SoundPackHost {
   /** The catalog's sound entries (listed and ordered). */

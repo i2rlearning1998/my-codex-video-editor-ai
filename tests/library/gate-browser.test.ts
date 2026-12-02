@@ -9,7 +9,7 @@ import { publish } from '../../owner/catalog/publish';
 import { openGateBrowser } from '../../owner/catalog/browser';
 import { fxCatalog } from '../../owner/catalog/sources';
 import { readManifest } from '../../owner/catalog/build';
-import { categoryIndexSchema } from '../../src/library-client/format';
+import { categoryIndexSchema } from '../../src/library/format';
 
 const root = mkdtempSync(path.join(tmpdir(), 'aive-gate-'));
 afterAll(() => rmSync(root, { recursive: true, force: true }));

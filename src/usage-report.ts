@@ -5,11 +5,8 @@
 // limits bridge in this browser is used. No editor state, no panel code.
 type KV = Pick<Storage, 'getItem' | 'setItem'>;
 
-export interface UsageReporter {
-  /** null when allowed, else the owner's sentence. */
-  allowExport(): Promise<string | null>;
-  exported(kind: string): Promise<void>;
-}
+import type { UsageReporter } from './host-api/extensions';
+export type { UsageReporter };
 /** What the panel writes for the editor (the plan's export limit). */
 export const LIMITS_KEY = (u: string) => `aive.limits.${u}`;
 /** Exports made in this browser while no server is used. */

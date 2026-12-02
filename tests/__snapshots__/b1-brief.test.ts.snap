@@ -70,6 +70,8 @@ theme:
   (none yet)
 style:
   (none yet)
+font:
+  (none yet)
 composition:
   (none yet)
 adjust:
@@ -125,7 +127,7 @@ export default {id:'tiny-fx',name:'Tint',category:'Color',params:[{name:'intensi
 
 References must name used, unique sections; delimiters occupy whole lines. Pure
 JSON with inline source is equivalent. Maximum: 4 MiB UTF-8 after expansion,
-1 MiB per source, 200 items. Font/audio presets are not v1. Use text, not textStyle.
+1 MiB per source, 200 items. Audio presets are not v1. Use text, not textStyle.
 
 ## Controllers that actually do something
 

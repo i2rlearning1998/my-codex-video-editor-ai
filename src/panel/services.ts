@@ -41,7 +41,7 @@ import {
   change as changeRegistry,
   claim as claimRegistry,
   fromWorkspace,
-} from '../project/registry';
+} from '../workspace-rules/registry';
 import type { Answers } from '../platform-config';
 
 type KV = Pick<Storage, 'getItem' | 'setItem' | 'removeItem'>;

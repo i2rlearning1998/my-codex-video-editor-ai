@@ -1,6 +1,6 @@
 // B1: the New AI video form. The user fills what they know; everything they
 // fill is LOCKED in the brief and everything left empty is FREE for the AI
-// creator (src/ai-brief/form.ts). Files are never read: a Choose button only
+// creator (src/brief/form.ts). Files are never read: a Choose button only
 // takes the file's name, and the footer lists the files to attach in the
 // Claude chat. Nothing here blocks: missing values only show soft hints.
 import { t } from '../i18n';
@@ -11,7 +11,7 @@ import {
   emptyBriefForm,
   normalizeBriefForm,
   type BriefFormValues,
-} from '../ai-brief/form';
+} from '../brief/form';
 import { openModal } from './components/modal';
 import { iconSvg } from './icons';
 

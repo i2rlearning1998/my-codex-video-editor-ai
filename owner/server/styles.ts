@@ -46,7 +46,8 @@ import {
   type Library,
 } from '../../src/director/field-library';
 import { blocks as starterBlocks } from '../../src/blocks/starters';
-import { graphicsBlocks } from '../../src/blocks/graphics';
+import { graphicsBlocks } from '../../src/kits/earth';
+import '../../src/kits/standard';
 import { buildVideoFromPlan, validatePlan } from '../../src/video-plan';
 import { checkLayout } from '../../src/video-plan/layout-check';
 import type { AdminBridge } from './admin-bridge';

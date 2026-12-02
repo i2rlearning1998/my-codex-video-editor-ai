@@ -1,4 +1,6 @@
 import { takeHandoffFiles } from './handoff-store';
+import { setHostApi } from './host-api';
+import { standaloneWrapperHost } from './wiring/host-install';
 import { readExpected, showMissingAssets } from './ui/missing-assets';
 import {
   LIMITS_KEY,
@@ -41,6 +43,9 @@ import { initAccent } from './ui/accent';
 import { mountTooltips } from './ui/components/tooltip';
 import './style.css';
 
+// Standalone build: the signed catalog + baseline pack are the library door.
+// Studio installs its own host before the editor mounts.
+setHostApi(standaloneWrapperHost());
 initTheme();
 initAccent();
 mountTooltips();

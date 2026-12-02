@@ -253,7 +253,7 @@ describe('asset names', () => {
 describe('ROUND-A style sources', () => {
   it('[RDA-005] a ready-made Style and a built plan fill the style record', async () => {
     const { styleFromPlan, styleFromTemplate } =
-      await import('../../src/project/style-from');
+      await import('../../src/workspace-rules/style-from');
     const { defaultConfig } = await import('../../src/platform-config');
     const template = defaultConfig().styles[0]!;
     const fromTemplate = styleFromTemplate(template, 'en');

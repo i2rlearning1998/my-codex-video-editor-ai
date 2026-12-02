@@ -16,7 +16,7 @@ import {
   SURFACE_LABELS,
   controlKey,
   offKeys,
-} from '../../src/library-client/controls';
+} from '../../src/library/controls';
 import { generateKeys, loadKeys, type CatalogKeys } from '../catalog/keys';
 import { publish, summary, type PublishResult } from '../catalog/publish';
 import type { GateBrowser, GateFile } from '../catalog/gate';
@@ -40,7 +40,7 @@ import {
   type CatalogConfig,
   type Place,
   type TaxCategory,
-} from '../../src/library-client/taxonomy';
+} from '../../src/library/taxonomy';
 
 export interface LibraryConfig {
   readonly dataDir: string;

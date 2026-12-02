@@ -271,7 +271,7 @@ Import, storage, thumbnails, waveforms, Pixabay stock. Needs the media pipeline 
 | MED-029 | P0 | W4 | Todo | Stock tab: Pixabay video search |
 | MED-030 | P0 | W4 | Todo | Stock item preview, and Add downloads it into project media |
 | MED-031 | P0 | W4 | Todo | Pixabay key is read from .env.local, never committed; errors and rate limits show friendly messages; Pixabay attribution and caching terms are followed |
-| MED-032 | P1 | W4 | Verified | Stock filters (orientation, category, color) |
+| MED-032 | P1 | W4 | Dropped | Stock filters (orientation, category, color) (Dropped 2026-12-02, D-487: stock filters by provider move to the Core in M2 (no provider adapters in the editor)) |
 | MED-033 | P2 | W4 | Todo | Stock favorites and recents |
 | MED-034 | P1 | W8 | Todo | Record screen, webcam and microphone (voiceover lives in AUD) |
 | MED-035 | P0 | W4 | Verified | The Media tab (Project Media) lists the project's registered media as draggable cards; today the cards appear only under other library categories because the Media tab hides the panel that holds them |
@@ -1008,10 +1008,10 @@ The optional engines merged in FINAL1 wired into the editor (FINAL2 brief, parts
 
 | ID | Pri | Wave | Status | Item |
 | --- | --- | --- | --- | --- |
-| F2-001 | P1 | W9 | Verified | Settings › Stock & API keys: one block per provider (Pixabay, Pexels, Freesound; Sarvam, Google Cloud TTS, ElevenLabs, MiniMax, Deepgram) with Show, Save (masked), Test (Working, Key not valid, Too many requests, No internet) and Clear; Iconify needs no key; keys stay in this browser; Offline voice & captions shows each local engine's status (U1) |
+| F2-001 | P1 | W9 | Verified | Settings has no keys tab or key field (owner rule 2026-12-02: no user API keys); the offline voice and captions engines show their status (U1; D-487) |
 | F2-002 | P1 | W9 | Verified | Settings › Appearance › Accent colour: 8 swatches for the dark theme and 8 for the light theme, kept separately in this browser, applied at startup and on every theme switch; purple keeps today's look (U1) |
-| F2-003 | P1 | W9 | Verified | Elements › Photos, Videos (Pexels and Pixabay), Icons and Stickers (Iconify) and Audio (Freesound) open a stock page: debounced search, provider switch, orientation filter, shared 2-column cards with a licence badge, Load more, attribution at the bottom; a click or "+" downloads, imports into Media with the licence and credit (Media › Details) and places it at the playhead; cards drag to the canvas and the timeline; Charts, Tables, Frames, Grids, 3D and Animations stay disabled (U2) |
-| F2-004 | P1 | W9 | Verified | Stock states in plain words: no key (a card that opens Settings › Stock & API keys), key not accepted, too many requests with the wait in seconds, no internet, a download the site blocks ("A server is needed for this one"), nothing found; a failed download never breaks the editor (U2) |
+| F2-003 | P1 | W9 | Dropped | Elements › Photos, Videos (Pexels and Pixabay), Icons and Stickers (Iconify) and Audio (Freesound) open a stock page: debounced search, provider switch, orientation filter, shared 2-column cards with a licence badge, Load more, attribution at the bottom; a click or "+" downloads, imports into Media with the licence and credit (Media › Details) and places it at the playhead; cards drag to the canvas and the timeline; Charts, Tables, Frames, Grids, 3D and Animations stay disabled (U2) (Dropped 2026-12-02, D-487: stock now comes only from the owner's providers; see SM1-001) |
+| F2-004 | P1 | W9 | Dropped | Stock states in plain words: no key (a card that opens Settings › Stock & API keys), key not accepted, too many requests with the wait in seconds, no internet, a download the site blocks ("A server is needed for this one"), nothing found; a failed download never breaks the editor (U2) (Dropped 2026-12-02, D-487: stock states are covered by SM1-003 and SM1-004; the no-key states no longer exist) |
 | F2-010 | P1 | W9 | Verified | Record & create › Voice-over: text, language (English, Hindi), voice engine and voice from the speech registry, speed, Preview (plays), Save to Media (one WAV through the Media import, with progress, Cancel and the speech details on the asset) and Add to timeline at the playhead on a new audio lane; Browser voice stays Preview only (u3u4) |
 | F2-011 | P1 | W9 | Verified | Voice-over engine states in plain words: Ready, Needs a key (Add a key opens Settings › keys), Needs a download or Not available yet (Offline voices opens Settings › offline); Hindi without a keyed Sarvam, Google or ElevenLabs voice says so with a button to Settings (u3u4) |
 | F2-012 | P1 | W9 | Verified | Record & create › Camera, Screen (with "Record my microphone too": Screen + mic) and Screen and camera (picture in picture) on the recorder engine: camera and microphone pickers, permission help, 3-2-1, elapsed time, level meter, Pause / Resume, Stop, Discard, review with a preview; Save to Media and, checked by default, the timeline at the playhead in one step (the camera on its own lane in the corner) (u3u4) |
@@ -1046,11 +1046,11 @@ The optional engines merged in FINAL1 wired into the editor (FINAL2 brief, parts
 | ------- | --- | ---- | -------- | ------- |
 | FX1-001 | P0 | W9 | Verified | Every left panel, right panel and both icon rails scroll so their last control is reachable at 1920 × 940 and 1366 × 768; the right rail's last icon is reachable (F1) |
 | FX1-002 | P0 | W9 | Verified | Media, AI and My Templates keep search, Import, drop zone and chips fixed while only Sort and the cards scroll (short windows: the chips stay pinned); the selection's action cluster never covers the floating toolbar at any zoom (F1) |
-| FX1-003 | P0 | W9 | Verified | Pixabay videos never use an empty rendition (`large` with url "" and size 0); the default is medium (up to 1080p), then small, then tiny; Details lists each quality with its size and lets the user choose; the card shows a progress bar with Cancel; downloads may take 3 minutes (F2) |
-| FX1-004 | P0 | W9 | Verified | Pexels videos tolerate HLS entries (null width and height, quality "hls"), null quality and missing fps; only MP4 renditions are kept, the best up to 1080p is imported; search uses the documented /videos/search endpoint (F2) |
-| FX1-005 | P0 | W9 | Verified | Icon thumbnails sit on a light tile, one card per name; an added icon or sticker lands centred with its longer side at 30 % of the canvas's shorter side; an SVG picture has an Icon colour control (tint, preview and export); adding stock never shows a Restored note (F2) |
-| FX1-006 | P0 | W9 | Verified | Stickers: an empty search merges several seed words into a mixed, de-duplicated set with Load more; share-alike sets (OpenMoji, CC BY-SA) are out of the default list; licences are a small corner chip, full text in Details (F2) |
-| FX1-007 | P0 | W9 | Verified | Stock errors tell the truth: No internet only when the browser is offline; otherwise timeout, the HTTP status (403, 404, 429, 5xx), blocked download, empty file or too big; a failed card keeps Retry; Copy diagnostics carries the step, endpoint without query and status, never a key (F2, F4) |
+| FX1-003 | P0 | W9 | Dropped | Pixabay videos never use an empty rendition (`large` with url "" and size 0); the default is medium (up to 1080p), then small, then tiny; Details lists each quality with its size and lets the user choose; the card shows a progress bar with Cancel; downloads may take 3 minutes (F2) (Dropped 2026-12-02, D-487: provider renditions are handled on the server (Core, M2)) |
+| FX1-004 | P0 | W9 | Dropped | Pexels videos tolerate HLS entries (null width and height, quality "hls"), null quality and missing fps; only MP4 renditions are kept, the best up to 1080p is imported; search uses the documented /videos/search endpoint (F2) (Dropped 2026-12-02, D-487: provider renditions are handled on the server (Core, M2)) |
+| FX1-005 | P0 | W9 | Dropped | Icon thumbnails sit on a light tile, one card per name; an added icon or sticker lands centred with its longer side at 30 % of the canvas's shorter side; an SVG picture has an Icon colour control (tint, preview and export); adding stock never shows a Restored note (F2) (Dropped 2026-12-02, D-487: Iconify adapter left the editor (Core, M2); the 30 % placement is SM1-002) |
+| FX1-006 | P0 | W9 | Dropped | Stickers: an empty search merges several seed words into a mixed, de-duplicated set with Load more; share-alike sets (OpenMoji, CC BY-SA) are out of the default list; licences are a small corner chip, full text in Details (F2) (Dropped 2026-12-02, D-487: sticker set rules left the editor (Core, M2)) |
+| FX1-007 | P0 | W9 | Dropped | Stock errors tell the truth: No internet only when the browser is offline; otherwise timeout, the HTTP status (403, 404, 429, 5xx), blocked download, empty file or too big; a failed card keeps Retry; Copy diagnostics carries the step, endpoint without query and status, never a key (F2, F4) (Dropped 2026-12-02, D-487: direct provider errors left the editor; the card error is SM1-003) |
 | FX1-008 | P0 | W9 | Verified | One "Text to speech" tool: a single card under Record & create opens one scrolling panel; no browser or offline voice and no right-hand Speech panel (both kept behind feature flags); with no key an empty state offers Sarvam, Google Cloud, ElevenLabs and MiniMax, each opening Settings at its key (F3) |
 | FX1-009 | P0 | W9 | Verified | Text to speech: language, engine, voice, speed, text with its count and limit, Add pause (half a second of silence), Preview, Save to Media, Add to timeline; a bad key, a used-up quota (402), a 403 and network failures each say so, with Copy diagnostics (F3) |
 | FX1-010 | P0 | W9 | Verified | Offline captions never fail silently: named steps (Loading model, Reading the clip's sound, Listening N %), Cancel at every step, and a plain message with Copy diagnostics for no speech, unreadable sound, a blocked model, out of memory, an unsupported browser, a model that never starts and a model not downloaded; success puts the cues on the timeline; Hindi and English reach Whisper as "hindi" and "english" (F4) |
@@ -1067,8 +1067,8 @@ The optional engines merged in FINAL1 wired into the editor (FINAL2 brief, parts
 
 | ID | Pri | Wave | Status | Requirement |
 | --- | --- | --- | --- | --- |
-| FN3-001 | P0 | W9 | Verified | Pexels video search asks the documented /v1/videos/search endpoint; the retired /videos/ path is never used (A2) |
-| FN3-002 | P0 | W9 | Verified | Adding stock photos, videos and icons never shows a Restored note and adds no undo step (A4) |
+| FN3-001 | P0 | W9 | Dropped | Pexels video search asks the documented /v1/videos/search endpoint; the retired /videos/ path is never used (A2) (Dropped 2026-12-02, D-487: the editor no longer calls Pexels; the server does (Core, M2)) |
+| FN3-002 | P0 | W9 | Dropped | Adding stock photos, videos and icons never shows a Restored note and adds no undo step (A4) (Dropped 2026-12-02, D-487: covered by SM1-002) |
 | FN3-003 | P0 | W9 | Verified | Audio clips and video with sound can be nested; they sound through the nested clip's trim and speed (A3) |
 | FN3-004 | P0 | W9 | Verified | A selected nested clip has Effects (applied to the whole nest) and Speed (scales its inner time) tabs; enter and leave still work (A3) |
 | FN3-005 | P0 | W9 | Verified | Text boxes are Canva's: new text is auto width (grows, never wraps by itself); a side handle makes it fixed width (wraps, height grows); a double-click on the side handle goes back to auto width; the box is exactly as tall as its lines (T1) |
@@ -1798,3 +1798,31 @@ Rows P3E-* are Part 1 (`codex/p3-engine`, server and engines), P3W-* are Part 2 
 | RDC5-028 | P0 | W10 | Verified | The gaps filled for Claude: rewrite_plan (Cheaper and Richer, the Director's swap rule, one rewrite each, refused with none left), remove_extra_idea (noted in the Video sheet), use_video_style (the Project style follows the video) |
 | RDC5-029 | P0 | W10 | Verified | The same plan built by the Director's builder and through the connector gives the same scenes, sizes, layer kinds and texts (ids, names and times excepted) |
 | RDC5-030 | P0 | W10 | Verified | Rough use: a video over the owner's limit is refused with both sizes; a PNG with a script in its metadata is stored only as a .png picture |
+
+## SM1: Studio M1 (the editor cleaned for the Studio platform; briefs/S-M1.md)
+
+| ID | Pri | Wave | Status | What |
+|---|---|---|---|---|
+| SM1-001 | P0 | W10 | Verified | Photos from the owner's provider: search, add with the credit kept, credit in Media details, drag to the timeline; Charts and Frames stay disabled |
+| SM1-002 | P0 | W10 | Verified | Adding photos, videos and icons never shows a Restored note and never undoes anything; an icon lands centred at 30 % of the canvas |
+| SM1-003 | P0 | W10 | Verified | A blocked download says so on the card with Retry, and Retry adds it; the editor never crashes |
+| SM1-004 | P0 | W10 | Verified | No place to enter an API key anywhere: Settings has no keys tab, and with no provider set up the stock page says it is not available, with no key button |
+| SM1-010 | P0 | W10 | Verified | Video is the first plugin of the plugin door; registering the built-in plugins twice is safe |
+| SM1-011 | P0 | W10 | Verified | A dummy category and a feature register with one call; they appear in the editor's list and as Admin sections (visibility, switches, limits, rules) with no other file changed |
+| SM1-012 | P0 | W10 | Verified | The editor's rail comes from the category the host names; an unknown name falls back to Video |
+| SM1-013 | P1 | W10 | Verified | Bad plugin ids, duplicate ids and repeated switch ids are refused; a plugin can be removed again |
+| SM1-020 | P0 | W10 | Verified | A library item tagged for a category or category/type scores exact type 2, category 1, everywhere 1, other 0 |
+| SM1-021 | P0 | W10 | Verified | The library lists matching items first and hides the rest; "all" lists everything in the original order; no context filters nothing |
+| SM1-022 | P0 | W10 | Verified | The panels read the host's context; the Show all switch appears only when a type is known and lifts the filter |
+| SM1-023 | P0 | W10 | Verified | The standalone catalog door lists the baseline sounds by kind, by text and in pages, and fetches a file; an unknown entry is refused |
+| SM1-024 | P0 | W10 | Verified | In the editor page, with a host template type the Show all switch is visible, starts off and can be turned on and off |
+| SM1-025 | P0 | W10 | Verified | With no host context there is no Show all switch |
+| SM1-030 | P0 | W10 | Verified | A Creator Pack can carry a font (woff2, woff, ttf or otf, up to 3 MB, with a licence) and a good font passes the pack check |
+| SM1-031 | P0 | W10 | Verified | A file that is not the font it claims, bad base64, a missing licence or extra fields is refused with a plain sentence |
+| SM1-032 | P0 | W10 | Verified | Pack fonts install once through the font manager; a failed install is tried again later |
+| SM1-040 | P0 | W10 | Verified | Style kit 1 holds the 14 Earth graphics and registers them with the editor |
+| SM1-041 | P0 | W10 | Verified | A kit can be removed and put back; the starter blocks stay either way |
+| SM1-042 | P0 | W10 | Verified | A new kit joins with one call and shows in the block list and to listeners |
+| SM1-050 | P0 | W10 | Verified | No editor file imports a wrapper folder; the boundary baseline is empty and the check runs inside npm run check |
+| SM1-060 | P0 | W10 | Verified | The owner's Circumference plans v8 and v9 validate and build 89 layers each with stubbed media and voice; the real-Chrome import is not verified here |
+

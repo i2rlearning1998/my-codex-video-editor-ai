@@ -53,3 +53,19 @@ Do not change schema or frozen contracts. Do not delete a wrapper feature that t
 - Boundary: `providers` folder (generic stock import, types, cache, net) is now editor-side; count 65.
 - Step 3 test run (this sandbox, Chromium): 175 e2e spec files (731 tests) ran with 2 workers: 704 passed, 27 failed. Re-run of those 27 one at a time: 23 passed (load flakes). Of the other 4: F2-060 and FX1-012 depended on typed keys, rewritten, now pass. RDB-015 and RDC1-050 also fail on the original `c5` branch here, so they are not caused by this work. Not run: the other 40 spec files, the `laptop-1366` and mobile sizes beyond what was in the 175, `npm run build`, and the ledger check (`npm run verify` as a whole). Unit: 1739 pass, the 2 `tests/blocks/worker.test.ts` fail on `c5` too.
 - Next (step 4): route stock/library through `LibrarySource` (15 `ui -> library-client` imports), add the `font` item type and the category plugin door.
+
+## 9. Step 4 to 7 — what was done (M1 close-out)
+
+- **Boundary 91 → 0.** `scripts/editor-boundary-baseline.json` is `{}` and `npm run boundary` (strict) is part of `npm run check`. Pure data and types moved to editor-owned folders (`library/`, `brief/`, `persistence/training-log`, `ui/feature-gate`, `workspace-rules/`, `kits/earth`); wrapper-only features (AI mode, plan media, stock registry, maintenance, cloud) reach the editor through `src/host-api/extensions.ts` and are installed by `src/wiring/host-install.ts`.
+- **Plugin door** (`src/plugins`): category and feature manifests (switches, limits, rules, library kinds, agent tools, rail, strip, exports); Video is the first plugin; Admin sections are generated from the manifest; a dummy category joins with one call (SM1-010..013).
+- **Library by context**: tags `for:<category>` and `for:<category>/<type>`; the panels list matching items first; "Show all" switch only when the host names a type (SM1-020..023).
+- **Style kit 1**: the 14 Earth graphics are a block kit (`registerBlockKit`); any kit joins with one call (SM1-040..042).
+- **Creator Pack font item**: woff2/woff/ttf/otf up to 3 MB with a licence, magic-byte and FontFace check, installed once through the font manager (SM1-030..032).
+- **Circumference v8/v9** build 89 layers each with stubbed media and voice (SM1-060). The earlier real-Chrome run (10 images, narration mp3, 22 frames, ~71 layers) could not be repeated here.
+- **Cloud/local audit (plan §13B)** against the editor as it is now:
+  - Exit popup with 3 buttons (save to cloud / leave without saving / stay): present (`src/ui/cloud-dialog.ts`, `cloud.exit.*`).
+  - Missing-file warning and relink: present (`media-relink.ts`, `missing-assets.ts`).
+  - Import dialogs for AI templates and library items: present (`ai-import-dialog.ts`, `library-import-dialog.ts`).
+  - My Templates: **scene-level only and kept in this browser** (`localStorage aive.myTemplates`). NOT yet: right-click "Save as My Templates" for a single layer or asset (text, font, shape), storage in the cloud, and a project-wise / structure-wise import popup for My Templates. These move to M2 (Core storage) and M3 (Shell + Editor tab).
+  - Local-first import and "AI media straight to cloud": local-first is how the editor works today; AI-to-cloud needs Core storage (M2).
+  - Features not needed inside the editor to merge into User panel / Admin (list for M2/M3): stock/voice provider setup, plan and credit screens, cloud-sync management, the library publishing app (`owner/`), Director brief library.

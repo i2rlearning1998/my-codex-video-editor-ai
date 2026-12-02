@@ -1,7 +1,7 @@
 # Teaching-graphics blocks
 
 Code-drawn blocks for explainer videos. They are registered starter blocks
-(`src/blocks/graphics/`), so a Video Plan layer (`kind: "block"`), a
+(`src/kits/earth/`), so a Video Plan layer (`kind: "block"`), a
 Composition Spec (`code-block`) and the code-layer panel can all use them. Each
 one is a pure function of the clip time `t`, draws on a transparent
 canvas-sized frame, and is baked per frame like any code layer.

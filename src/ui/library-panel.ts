@@ -11,7 +11,7 @@ import {
 import type { EditorEngine } from '../core';
 import { getLanguage, t } from '../i18n';
 import { loadLibrary, onLibraryChange } from '../library/loader';
-import { libraryClient } from '../library-client';
+import { hostApi } from '../host-api';
 import {
   BUILTIN_TAXONOMY,
   defaultPlace,
@@ -20,8 +20,8 @@ import {
   type Place,
   type TaxSection,
   type TaxSub,
-} from '../library-client/taxonomy';
-import type { CatalogEntry } from '../library-client/format';
+} from '../library/taxonomy';
+import type { CatalogEntry } from '../library/format';
 import type { DragPayload } from './drag-controller';
 import type { LibraryItem, TemplateCategory } from '../library/schema';
 import type { RenderSource } from '../render/adapter';
@@ -407,7 +407,7 @@ export function mountLibraryPanels(
     );
   // FIX7: the owner's tree (built-in plus theirs) and where each asset is
   // listed: its own placement, else the panel that shows its kind.
-  const tree = () => mergeTaxonomy(libraryClient().config());
+  const tree = () => mergeTaxonomy(hostApi().library.catalog.config());
   /** Every place an item is listed: its own and its copies. */
   const placesFor = (item: LibraryItem) =>
     placesOf(item.type, item.section, item.place, item.alsoIn);
@@ -499,7 +499,7 @@ export function mountLibraryPanels(
     const own = fromCreator(item.id);
     // Phase 1 library (P1-23): the catalog's tiny placeholder shows until
     // the preview is drawn, and a plan key shows the card as locked.
-    const entry = own ? undefined : libraryClient().entry(item.id);
+    const entry = own ? undefined : hostApi().library.catalog.entry(item.id);
     const locked = entry?.planKey ? t('library.locked') : undefined;
     // P1-24: a text or template card loads its fonts when its preview is
     // drawn (the card is on screen), not when the card is built: building
@@ -1376,7 +1376,7 @@ export function mountLibraryPanels(
     taxonomy = manifest.templates ?? [];
     // P1-21: with neither a catalog nor a saved copy the tiny fallback pack
     // shows, and the panels say why.
-    const client = libraryClient().status;
+    const client = hostApi().library.catalog.status;
     status =
       // ROUND-A A0.2: no catalog set up but the baseline pack loaded: no
       // problem to report (problem is null then).

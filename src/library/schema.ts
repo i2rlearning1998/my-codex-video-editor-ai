@@ -4,7 +4,7 @@
 // polygons, and backgrounds, text styles and templates are lists of elements
 // placed in fractions of the canvas, so they fit every canvas size.
 import { z } from 'zod';
-import { placeSchema } from '../library-client/taxonomy';
+import { placeSchema } from '../library/taxonomy';
 import { clipAnimationSchema } from '../core/clip-animation';
 
 const HEX = /^#[0-9a-fA-F]{6}$/;

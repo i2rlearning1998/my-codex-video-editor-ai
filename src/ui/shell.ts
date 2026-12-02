@@ -1,4 +1,4 @@
-import { gatewayBase, type UsageReporter } from '../usage-report';
+import type { UsageReporter } from '../host-api/extensions';
 import { markAiProject } from '../project/ai-flag';
 import type { EditorChatEngine } from '../contracts/p3';
 import {
@@ -10,6 +10,7 @@ import {
 } from './composition-status';
 import { installLibraryFont } from '../text-engine/uploaded';
 import { syncLibraryFx } from './library-fx';
+import { createCreatorFontSync } from './creator-fonts';
 import {
   openAutoCaptions,
   openTranscribe,
@@ -47,7 +48,7 @@ import { briefIdOf, isBriefId, mountAiPanel } from './ai-panel';
 import { openBriefDialog } from './brief-dialog';
 import { BriefLibrary } from './brief-library';
 import { styleThumbnail } from './style-card';
-import { briefSections, type BriefFormValues } from '../ai-brief/form';
+import { briefSections, type BriefFormValues } from '../brief/form';
 import { mountThemePanel } from './theme-panel';
 import {
   BUILT_IN_THEMES,
@@ -72,12 +73,8 @@ import { openCloudDialog, openExitDialog } from './cloud-dialog';
 import type {
   CloudBackend as CloudAccount,
   CloudLibraryRow,
-} from '../cloud/backend';
-import {
-  maintenanceSentence,
-  realSyncBackend,
-  syncFailure,
-} from '../sync/real-backend';
+} from '../host-api/cloud';
+import { realSyncBackend, syncFailure } from '../sync/real-backend';
 import { assetFingerprint, mediaKey } from '../media/import';
 import { applyMotion, readMotion, reducedNow } from './motion';
 import { presetControls } from '../creator-pack/preset';
@@ -101,6 +98,8 @@ import {
   type AiImportAdd,
 } from './ai-import-dialog';
 import { loadLibrary, onLibraryChange } from '../library/loader';
+import { scoped } from '../library/scope';
+import { activeCategory } from '../plugins';
 import { adjustments, effects, filters, transitions } from '../fx';
 import type { ParamValues } from './code-params';
 import { bakeForExport, codeLayersOf } from '../code-layer/export-bake';
@@ -255,12 +254,7 @@ import type { Shelf } from './library-shelf';
 import { hasReview, openSceneView, partCards } from './scene-breakdown';
 import { partItem, sceneParts } from './scene-parts';
 import { kindMismatch, recommendedKind } from './scene-parts';
-import {
-  DEFAULT_EDITOR_LAYOUT,
-  railCategories,
-  railIcon,
-  resolveEditorLayout,
-} from './editor-layout';
+import { railCategories, railIcon, resolveEditorLayout } from './editor-layout';
 import { scenePosterUrl } from './scene-poster';
 import { mountContextToolbar } from './context-toolbar';
 import { CropTool } from './crop-tool';
@@ -271,7 +265,7 @@ import { mountLibraryPanels } from './library-panel';
 import { creatorPlaces } from './placement';
 import { libraryThumbUrl } from './library-thumb';
 import type { BrowseCard } from './browse-panel';
-import { mergeTaxonomy, placesOf } from '../library-client/taxonomy';
+import { mergeTaxonomy, placesOf } from '../library/taxonomy';
 import { createLibraryActions, LIBRARY_DRAG_TYPE } from './library-actions';
 import { mountSignature } from './signature';
 import { addTopLevel, myTextStyleCommands } from './library-insert';
@@ -323,11 +317,12 @@ import {
 } from './components/modal';
 import { openPopover, type PopoverHandle } from './components/popover';
 import { showToast } from './components/toast';
-import { catalogMediaKey, libraryClient } from '../library-client';
-import { catalogAsset } from '../library-client/media';
-import type { CatalogEntry } from '../library-client/format';
-import { TrainingLog, openTrainingStore } from '../training/record';
-import { gateControl } from '../features/registry';
+import { catalogMediaKey } from '../library/media';
+import { hostApi } from '../host-api';
+import { catalogAsset } from '../library/media';
+import type { CatalogEntry } from '../library/format';
+import { TrainingLog, openTrainingStore } from '../persistence/training-log';
+import { gateControl } from '../ui/feature-gate';
 import type { LibraryItem } from '../library/schema';
 import { openProjectsDialog, type ProjectsApi } from './projects-dialog';
 import { mountNewProjectForm } from './new-project-form';
@@ -359,7 +354,7 @@ import type { FeelExtras } from '../themes/library';
 // ROUND-C1: the plan build (dialog, services, v4 media) is a lazy chunk, so
 // the editor's first load does not grow with the Video Plan v4 code.
 const planBuildModule = () => import('./plan-build-dialog');
-import type { AiHost, AiMode } from '../ai-mode/host';
+import type { AiHost, AiMode } from '../host-api/ai-host';
 import type { PlanReviewDeps } from './plan-review';
 // ROUND-C1: Review & swap is a lazy chunk too (with the plan builder).
 const planReviewModule = () => import('./plan-review');
@@ -397,8 +392,8 @@ import {
 // shows the first six and a More button for the rest. FIX6: which categories
 // show, in what order and with which icon comes from the editor layout
 // (src/ui/editor-layout.ts), so a published layout can change it later.
-const EDITOR_LAYOUT = resolveEditorLayout(DEFAULT_EDITOR_LAYOUT);
-const RAIL_CATEGORIES = railCategories(EDITOR_LAYOUT);
+// The left rail comes from the open document's category plugin (Video now).
+const editorLayout = () => resolveEditorLayout(activeCategory().layout);
 export interface ShellActions {
   save?: () => void;
   exportProject?: () => void;
@@ -529,7 +524,13 @@ export function mountEditorShell(
           <button type="button" id="about" role="menuitem">${iconSvg('info')}${t('menu.about')}</button>
         </div>
       </div>
-      <nav class="icon-rail" id="rail-left" aria-label="${t('library.categories')}">${RAIL_CATEGORIES.map((name) => railButton(name, railIcon(EDITOR_LAYOUT, name), false)).join('')}<button type="button" class="rail-more" id="rail-more" aria-haspopup="menu" aria-expanded="false" title="${t('library.more')}">${iconSvg('more')}<span class="icon-rail-label">${t('library.more')}</span></button></nav>
+      <nav class="icon-rail" id="rail-left" aria-label="${t('library.categories')}">${railCategories(
+        editorLayout(),
+      )
+        .map((name) => railButton(name, railIcon(editorLayout(), name), false))
+        .join(
+          '',
+        )}<button type="button" class="rail-more" id="rail-more" aria-haspopup="menu" aria-expanded="false" title="${t('library.more')}">${iconSvg('more')}<span class="icon-rail-label">${t('library.more')}</span></button></nav>
       <aside class="library panel" id="library-panel" aria-label="${t('library.title')}">
         <div class="import-row" data-rail-panel="Media" hidden><button type="button" class="button primary" id="import-media" title="${t('media.importButton')}">${iconSvg('export')}${t('library.import')}</button><button type="button" class="button primary import-menu-button" id="import-menu" aria-haspopup="menu" aria-expanded="false" aria-label="${t('code.importMenu')}" title="${t('code.importMenu')}">${iconSvg('chevronDown', 16)}</button><input type="file" id="import-media-input" multiple accept="video/*,audio/*,image/*,.mov,.m4a,.mkv,.svg" hidden /></div>
         <div class="media-panel" id="media-panel" data-rail-panel="Media" hidden></div><div id="library-extras-Media" class="library-extras extras-empty" data-rail-panel="Media" hidden></div>
@@ -718,7 +719,7 @@ export function mountEditorShell(
   // file (fetched here, in the background) is in this browser, then swaps
   // in place. A failed download never blocks: the layer stays, a toast
   // offers Retry.
-  const catalog = libraryClient();
+  const catalog = hostApi().library.catalog;
   frames.posterOf = (assetId) => {
     const asset = (
       session.source.assets as unknown as readonly {
@@ -836,6 +837,14 @@ export function mountEditorShell(
   });
   // FIX7: published filters, effects, adjustments and transitions.
   creatorLibrary.onChange(() => syncLibraryFx(creatorLibrary.list()));
+  // Studio M1: fonts from a Creator Pack join the font picker.
+  const creatorFonts = createCreatorFontSync();
+  const syncCreatorFonts = () =>
+    void creatorFonts.sync(creatorLibrary.list()).then((joined) => {
+      if (joined) safely(draw);
+    });
+  creatorLibrary.onChange(syncCreatorFonts);
+  void creatorLibrary.ready.then(syncCreatorFonts);
   // Phase 1 (P1-31): training-data records for AI-built videos (no UI).
   const training = new TrainingLog(openTrainingStore());
   {
@@ -2478,7 +2487,10 @@ export function mountEditorShell(
       else if (!aiLoading && aiHost) {
         aiLoading = true;
         const host = aiHost;
-        void import('../ai-mode')
+        void (
+          hostApi().extensions.aiMode?.() ??
+          Promise.reject(new Error('AI mode is not available in this build'))
+        )
           .then((module) => {
             if (disposed) return;
             aiMode = module.mountAiMode(host);
@@ -3183,8 +3195,9 @@ export function mountEditorShell(
         typeof p?.download === 'string' &&
         typeof p.mediaType === 'string'
       ) {
-        const { importRegistryPick } = await import('./plan-media');
-        return importRegistryPick(candidate, importQuiet);
+        const planMedia = await hostApi().extensions.planMedia?.();
+        if (planMedia)
+          return planMedia.importRegistryPick(candidate, importQuiet);
       }
       return (await planBuildServices()).importCandidate(candidate);
     },
@@ -3353,7 +3366,7 @@ export function mountEditorShell(
       },
     });
   };
-  /** T2: Copy AI brief, built from the live registries (src/ai-brief). */
+  /** T2: Copy AI brief, built from the live registries (src/brief). */
   const briefText = async (request: string, form?: BriefFormValues) => {
     const made = await briefTextOf(request, form);
     training.noteBrief(made.text);
@@ -3362,7 +3375,7 @@ export function mountEditorShell(
   const briefTextOf = async (request: string, form?: BriefFormValues) => {
     await creatorLibrary.ready;
     const manifest = await loadLibrary().catch(() => null);
-    const { aiBrief } = await import('../ai-brief');
+    const { aiBrief } = await import('../brief');
     const { ITEM_KINDS } = await import('../creator-pack/schemas');
     const composition = session.source.composition;
     const entries: Record<string, { id: string; label: string }[]> = {};
@@ -6130,14 +6143,17 @@ export function mountEditorShell(
       media: {
         // FIX7: pictures, videos and sounds, so the owner can list any of
         // them under any category.
-        entries: () => [
-          ...catalog
-            .entries('elements')
-            .filter(
-              (entry) => entry.kind === 'video' || entry.kind === 'image',
-            ),
-          ...catalog.entries('audio').filter((entry) => entry.kind === 'sound'),
-        ],
+        entries: () =>
+          scoped([
+            ...catalog
+              .entries('elements')
+              .filter(
+                (entry) => entry.kind === 'video' || entry.kind === 'image',
+              ),
+            ...catalog
+              .entries('audio')
+              .filter((entry) => entry.kind === 'sound'),
+          ]),
         place: (entry) =>
           safely(() => {
             if (entry.kind === 'sound') {
@@ -6369,7 +6385,7 @@ export function mountEditorShell(
   // and the editor's own can be hidden or re-ordered, all from the signed
   // settings; nothing here needs a release.
   function customLabel(id: string): string | undefined {
-    const cat = mergeTaxonomy(libraryClient().config()).find(
+    const cat = mergeTaxonomy(hostApi().library.catalog.config()).find(
       (item) => item.id === id,
     );
     return cat
@@ -6384,7 +6400,7 @@ export function mountEditorShell(
     if (disposed || !root.querySelector('#rail-left')) return;
     const rail = element('#rail-left');
     const more = element('#rail-more');
-    const tree = mergeTaxonomy(libraryClient().config());
+    const tree = mergeTaxonomy(hostApi().library.catalog.config());
     const wanted = tree.filter((cat) => cat.id.startsWith('x-') && !cat.hidden);
     for (const button of [
       ...rail.querySelectorAll<HTMLButtonElement>('[data-category^="x-"]'),
@@ -8572,10 +8588,9 @@ export function mountEditorShell(
           signedIn: () => actions.cloud!.signedIn(),
           storage: cloudStorage,
           maintenance: () =>
-            maintenanceSentence(
-              gatewayBase(),
-              document.documentElement.lang === 'hi',
-            ),
+            hostApi().extensions.maintenanceNotice?.(
+              document.documentElement.lang === 'hi' ? 'hi' : 'en',
+            ) ?? Promise.resolve(null),
           collect: {
             project: () => ({
               name: realEngine.state.metadata.name,

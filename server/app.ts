@@ -1,5 +1,6 @@
 // P3-ENGINE:begin
 import { z } from 'zod';
+import '../src/kits/standard';
 import { createEntitlementService, type EntitlementDeps } from './entitlements';
 import { createPaymentGateways, type PaymentOptions } from './payments';
 import { createPaymentRoutes, rawBody, writeReply } from './payments/routes';

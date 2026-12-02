@@ -6,6 +6,7 @@
 // Nothing here opens another tab or page.
 import { App, PostMessageTransport } from '@modelcontextprotocol/ext-apps';
 import { canEncodeAudio, canEncodeVideo } from 'mediabunny';
+import '../kits/standard';
 import { startExport, type ExportResult } from '../export/client';
 import { remainingSeconds } from '../export/settings';
 import { AudioDecoder } from '../media/audio';

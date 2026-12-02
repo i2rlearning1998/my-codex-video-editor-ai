@@ -1,11 +1,7 @@
 // FIX7 Part B: the editor asks here whether a control is on for a kind of
 // selection; the owner's switches arrive in the signed catalog settings.
-import { libraryClient } from '../library-client';
-import {
-  controlKey,
-  offKeys,
-  type ControlSurface,
-} from '../library-client/controls';
+import { hostApi } from '../host-api';
+import { controlKey, offKeys, type ControlSurface } from '../library/controls';
 import type { MenuEntry } from './context-menu';
 
 export function controlOn(
@@ -13,7 +9,7 @@ export function controlOn(
   type: string,
   id: string,
 ): boolean {
-  const off = offKeys(libraryClient().config()?.controls);
+  const off = offKeys(hostApi().library.catalog.config()?.controls);
   return !off.has(controlKey(surface, type, id === 'unlock' ? 'lock' : id));
 }
 

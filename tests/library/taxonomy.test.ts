@@ -9,7 +9,7 @@ import {
   moveNode,
   patchNode,
   removeNode,
-} from '../../src/library-client/taxonomy';
+} from '../../src/library/taxonomy';
 
 describe('[FIX7-016] library taxonomy: category → sub-category → section', () => {
   it('[FIX7-016] adds a category, a sub-category and a section; the merged tree lists them', () => {

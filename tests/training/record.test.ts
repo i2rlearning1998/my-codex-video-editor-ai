@@ -5,7 +5,7 @@ import {
   MAX_EDITS,
   MemoryTrainingStore,
   TrainingLog,
-} from '../../src/training/record';
+} from '../../src/persistence/training-log';
 
 describe('training-data record', () => {
   it('[LIB-031] keeps the copied brief, the plan and later edits for an AI-built project only, newest edits kept', async () => {

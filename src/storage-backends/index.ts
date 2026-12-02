@@ -7,7 +7,7 @@
 //             only: live Drive is UNPROVEN.
 // Every `put` respects the plan's storage limit (usage + new bytes).
 import type { StorageBackend, StorageBackendId } from '../contracts/p3';
-import type { CloudBackend } from '../cloud/backend';
+import type { CloudBackend } from '../host-api/cloud';
 import type { MediaStore } from '../media/store';
 
 export class StorageLimitError extends Error {

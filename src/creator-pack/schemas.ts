@@ -319,6 +319,39 @@ export const compositionDataSchema = z
   })
   .strict();
 export type CompositionData = z.infer<typeof compositionDataSchema>;
+/**
+ * Studio M1: a font. The file travels inside the pack (base64, up to about
+ * 3 MB) with its licence; it joins the font picker like any other library
+ * font. No link to a font site: the pack stays offline.
+ */
+export const FONT_MIMES = [
+  'font/woff2',
+  'font/woff',
+  'font/ttf',
+  'font/otf',
+] as const;
+export const FONT_MAX_BYTES = 3 * 1024 * 1024;
+export const fontDataSchema = z
+  .object({
+    file: z
+      .object({
+        mime: z.enum(FONT_MIMES),
+        base64: z
+          .string()
+          .min(16)
+          .max(Math.ceil((FONT_MAX_BYTES * 4) / 3) + 8)
+          .regex(/^[A-Za-z0-9+/]+={0,2}$/, 'The font file must be base64.'),
+      })
+      .strict(),
+    license: z
+      .object({
+        name: z.string().min(1).max(60),
+        credit: z.string().max(200).optional(),
+      })
+      .strict(),
+  })
+  .strict();
+export type FontData = z.infer<typeof fontDataSchema>;
 const native = libraryItemSchema.options.map((s) => s.extend({ ...common }));
 const v1ItemSchema = z
   .union([
@@ -358,6 +391,14 @@ const v1ItemSchema = z
         type: z.literal('style'),
         controls: z.never().optional(),
         data: styleDataSchema,
+      })
+      .strict(),
+    z
+      .object({
+        ...common,
+        type: z.literal('font'),
+        controls: z.never().optional(),
+        data: fontDataSchema,
       })
       .strict(),
     z
@@ -434,21 +475,7 @@ export const ITEM_KINDS: readonly string[] = (
     _def: { schema: { options: { shape: { type: { value: string } } }[] } };
   }
 )._def.schema.options.map((option) => option.shape.type.value);
-export const itemSchema = z.preprocess((value, context) => {
-  if (
-    value &&
-    typeof value === 'object' &&
-    'type' in value &&
-    value.type === 'font'
-  ) {
-    context.addIssue({
-      code: 'custom',
-      message: 'Font is not supported in Creator Pack v1; fonts are phase 2.',
-    });
-    return z.NEVER;
-  }
-  return value;
-}, v1ItemSchema);
+export const itemSchema = v1ItemSchema;
 export const packEnvelopeSchema = z
   .object({
     format: z.literal('creator-pack'),

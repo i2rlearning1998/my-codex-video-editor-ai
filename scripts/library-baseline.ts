@@ -28,7 +28,7 @@ import {
   type CatalogCategory,
   type CatalogEntry,
   type CategoryIndex,
-} from '../src/library-client/format';
+} from '../src/library/format';
 
 /** What the baseline holds: sounds, text styles and combinations, themes. */
 export const BASELINE: Partial<Record<CatalogCategory, readonly string[]>> = {

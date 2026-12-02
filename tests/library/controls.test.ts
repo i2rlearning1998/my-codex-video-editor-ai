@@ -4,7 +4,7 @@ import {
   CONTROL_REGISTRY,
   controlKey,
   offKeys,
-} from '../../src/library-client/controls';
+} from '../../src/library/controls';
 import { RIGHT_SECTIONS } from '../../src/ui/right-panel';
 
 describe('[FIX7-020] editor controls registry', () => {
@@ -39,7 +39,7 @@ describe('[FIX7-029] filter, effect and transition tiles can be switched off', (
     const { TRANSITION_TILES } =
       await import('../../src/ui/right-panel/transition-tiles');
     const { FILTER_KEYS, EFFECT_IDS, TRANSITION_IDS } =
-      await import('../../src/library-client/fx-keys');
+      await import('../../src/library/fx-keys');
     expect([...FILTER_KEYS]).toEqual(FILTER_PRESETS.map((p) => p.key));
     expect([...EFFECT_IDS]).toEqual(EFFECT_TILES.map((p) => p.id));
     expect([...TRANSITION_IDS]).toEqual(TRANSITION_TILES.map((p) => p.type));

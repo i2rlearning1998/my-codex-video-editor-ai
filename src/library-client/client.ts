@@ -26,19 +26,18 @@ import {
   type CatalogManifest,
   type CategoryIndex,
   type FileRef,
-} from './format';
+} from '../library/format';
 import { CatalogRejected, sha256, verifyManifest } from './verify';
-import { catalogConfigSchema, type CatalogConfig } from './taxonomy';
-import { FALLBACK_ITEMS } from './fallback';
+import { catalogConfigSchema, type CatalogConfig } from '../library/taxonomy';
+import { catalogMediaKey } from '../library/media';
+import { FALLBACK_ITEMS } from '../library/fallback';
 
-export type CatalogSource = 'catalog' | 'cache' | 'fallback';
-export type RefreshResult = 'unchanged' | 'updated' | 'rejected' | 'offline';
-export interface ClientStatus {
-  readonly source: CatalogSource;
-  readonly catalogVersion: number | null;
-  /** The last refresh's problem, in plain words (null when it went well). */
-  readonly problem: string | null;
-}
+export type {
+  CatalogSource,
+  ClientStatus,
+  RefreshResult,
+} from '../host-api/types';
+import type { ClientStatus, RefreshResult } from '../host-api/types';
 
 interface CachedManifest {
   readonly text: string;
@@ -76,8 +75,7 @@ export interface LibraryClientOptions {
 
 /** A catalog file in the media store: `catalog/<sha256>`. */
 export const catalogFileKey = (sha: string) => `catalog/${sha}`;
-/** Heavy media bytes as an ordinary media file (D-052 fingerprint shape). */
-export const catalogMediaKey = (sha: string) => `media/${sha.slice(0, 32)}`;
+export { catalogMediaKey };
 
 export class LibraryClient {
   #manifest: CatalogManifest | null = null;

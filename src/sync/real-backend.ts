@@ -9,7 +9,7 @@ import {
   assertRoom,
   type CloudBackend as AccountCloud,
   type CloudMediaInfo,
-} from '../cloud/backend';
+} from '../host-api/cloud';
 import type { CloudBackend, GroupSize, SyncGroup } from './cloud-sync';
 import { readLinks, writeLink } from './cloud-links';
 

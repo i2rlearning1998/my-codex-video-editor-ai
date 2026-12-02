@@ -13,8 +13,8 @@ import {
   type CreatorLibrary,
 } from './creator-library';
 import { creatorPlaces } from './placement';
-import { libraryClient } from '../library-client';
-import { mergeTaxonomy } from '../library-client/taxonomy';
+import { hostApi } from '../host-api';
+import { mergeTaxonomy } from '../library/taxonomy';
 import type { BrowseCard } from './browse-panel';
 import { briefThumbnail, styleThumbnail } from './style-card';
 import type { BriefLibrary } from './brief-library';
@@ -198,7 +198,7 @@ export function mountAiPanel(host: HTMLElement, options: AiPanelOptions) {
   const aiSub = (entry: CreatorEntry) => {
     const place = creatorPlaces(entry).find((item) => item.category === 'AI');
     if (!place?.sub) return null;
-    const known = mergeTaxonomy(libraryClient().config())
+    const known = mergeTaxonomy(hostApi().library.catalog.config())
       .find((c) => c.id === 'AI')
       ?.subs.find((s) => s.id === place.sub);
     return known && !['styles', 'plans', 'motion', 'effects'].includes(known.id)
@@ -255,7 +255,7 @@ export function mountAiPanel(host: HTMLElement, options: AiPanelOptions) {
     ],
     categoryLabel: (kind) => {
       if (kind.startsWith('sub:')) {
-        const node = mergeTaxonomy(libraryClient().config())
+        const node = mergeTaxonomy(hostApi().library.catalog.config())
           .find((c) => c.id === 'AI')
           ?.subs.find((s) => s.id === kind.slice(4));
         return node

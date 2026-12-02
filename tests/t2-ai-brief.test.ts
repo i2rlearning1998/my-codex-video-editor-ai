@@ -6,7 +6,7 @@ import {
   BRIEF_LIMIT,
   authoringRules,
   buildAiBrief,
-} from '../src/ai-brief/brief';
+} from '../src/brief/brief';
 
 const authoring = readFileSync('docs/CREATOR-PACK-AUTHORING.md', 'utf8');
 const base = {

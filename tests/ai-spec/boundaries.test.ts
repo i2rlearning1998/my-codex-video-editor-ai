@@ -33,10 +33,10 @@ it('keeps runtime imports inside ai-spec except existing zod and TypeScript', ()
         const target = match[1]!;
         if (target.startsWith('.')) {
           const resolved = path.resolve(path.dirname(full), target);
-          // The one deliberate exception: graphics blocks live in the editor.
+          // The one deliberate exception: the block kit registry (types only).
           const allowed =
             resolved.startsWith(root) ||
-            resolved === path.resolve(root, '../blocks/graphics');
+            resolved === path.resolve(root, '../blocks/kits');
           expect(allowed, `${file.name} imports ${target}`).toBe(true);
         } else expect(['zod', 'typescript']).toContain(target);
       }

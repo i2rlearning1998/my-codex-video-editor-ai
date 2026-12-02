@@ -4,6 +4,7 @@
 // (replacing a single empty scene), and ends with a summary: scenes, media
 // found, what needs an asset, and a banner when the video is silent.
 import { t } from '../i18n';
+import { hostApi } from '../host-api';
 import type { Asset } from '../core';
 import {
   importStockItem,
@@ -190,7 +191,8 @@ export async function runPlanBuild(
   plan: VideoPlan,
   deps: Pick<PlanBuildDeps, 'assets' | 'importFile' | 'sfx' | 'theme'> & {
     /** ROUND-C1: a v4 plan finds media through the provider registry. */
-    readonly media?: import('./plan-media').RegistryMediaOptions | undefined;
+    readonly media?:
+      import('../host-api/extensions').RegistryMediaOptions | undefined;
   },
   show: (progress: BuildProgress) => void,
   signal: AbortSignal,
@@ -201,7 +203,9 @@ export async function runPlanBuild(
   // provider); v2 and v3 plans keep the FIX7 rule and build as before.
   const registry =
     plan.version === 4 && deps.media
-      ? (await import('./plan-media')).registryMedia(deps.media)
+      ? ((await hostApi().extensions.planMedia?.())?.registryMedia(
+          deps.media,
+        ) ?? null)
       : null;
   if (registry) {
     const own = services.importCandidate;

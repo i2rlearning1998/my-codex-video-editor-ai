@@ -12129,3 +12129,15 @@ body:has(.modal-backdrop) .toast-stack {
   margin: 0;
   font-size: var(--font-size-md, 14px);
 }
+.browse-scope {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  padding-block-start: var(--space-2);
+  font-size: var(--font-small);
+  color: var(--color-text-muted);
+  cursor: pointer;
+}
+.browse-scope[hidden] {
+  display: none;
+}
