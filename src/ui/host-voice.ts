@@ -7,6 +7,25 @@ import type { TtsProvider, Voice } from '../speech/types';
 
 export const HOST_VOICE_ID = 'studio-voice';
 
+/** A tool failure becomes the editor's own typed error (never any secret). */
+function asProviderError(error: unknown): ProviderError {
+  if (error instanceof ProviderError) return error;
+  const e = error as { name?: string; status?: number; code?: string } | null;
+  if (e?.name === 'AbortError') return new ProviderError('ABORTED');
+  if (e?.status === 429 || e?.code === 'RATE_LIMITED')
+    return new ProviderError('RATE_LIMITED');
+  if (typeof e?.status === 'number' && e.status >= 400)
+    return new ProviderError('HTTP', undefined, { status: e.status });
+  return new ProviderError('NETWORK');
+}
+const run = async (tool: string, input: unknown, signal?: AbortSignal) => {
+  try {
+    return await hostApi().tools.run(tool, input, signal);
+  } catch (error) {
+    throw asProviderError(error);
+  }
+};
+
 const bytesOf = (base64: string): Uint8Array =>
   Uint8Array.from(atob(base64), (c) => c.charCodeAt(0));
 
@@ -18,13 +37,13 @@ export function hostVoiceProvider(): TtsProvider {
     requiresKey: false,
     keyFields: [],
     async listVoices(lang) {
-      const out = (await hostApi().tools.run('voice.list', { lang })) as {
+      const out = (await run('voice.list', { lang })) as {
         voices?: Voice[];
       };
       return Array.isArray(out?.voices) ? out.voices : [];
     },
     async synthesize(r) {
-      const out = (await hostApi().tools.run(
+      const out = (await run(
         'voice.speak',
         {
           text: r.text,

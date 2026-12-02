@@ -58,7 +58,7 @@ const assets = async (page: Page) =>
     metadata: Record<string, unknown>;
   }[];
 
-test('[F2-010][F2-011] Voice-over: type, Preview, Save to Media (the WAV is in Media with its speech details), Add to timeline at the playhead; an engine without a key and Hindi without a paid voice offer Settings', async ({
+test('[F2-010][F2-011] Voice-over: type, Preview, Save to Media (the WAV is in Media with its speech details), Add to timeline at the playhead; no engine asks for a key; Hindi says the platform voice is coming', async ({
   page,
 }) => {
   await showCategory(page, 'Record');
@@ -103,26 +103,18 @@ test('[F2-010][F2-011] Voice-over: type, Preview, Save to Media (the WAV is in M
   expect(lane.clips[0]!.startTime).toBeCloseTo(1, 6);
   expect((await hook(page)).history.labels.at(-1)).toBe('Add timeline clip');
 
-  // No key: the status says so and the button opens Settings › keys.
-  await vo.locator('#vo-engine').selectOption('sarvam');
-  await expect(vo.locator('.voiceover-status')).toContainText(
-    'Voice service not set up',
-  );
-  await expect(vo.locator('[data-action="vo-save"]')).toBeDisabled();
-  await vo.locator('[data-action="vo-fix"]').click();
-  await expect(page.locator('.modal-dialog')).toBeVisible();
-  await page.keyboard.press('Escape');
-  await expect(page.locator('.modal-dialog')).toBeHidden();
-  // Hindi without a paid key.
+  // No user keys: only the host's engines are listed, and nothing asks
+  // for a key. Hindi says the platform voice is coming.
+  await expect(vo.locator('#vo-engine option[value="sarvam"]')).toHaveCount(0);
+  await expect(vo.locator('[data-action="vo-fix"]')).toHaveCount(0);
   await vo.locator('#vo-language').selectOption('hi-IN');
   await expect(vo.locator('.voiceover-hint')).toContainText(
     'Hindi voices will come with the platform voice service',
   );
+  await expect(vo.locator('[data-action="vo-hindi-key"]')).toHaveCount(0);
   await vo.locator('#vo-text').fill('नमस्ते');
   await vo.scrollIntoViewIfNeeded();
   await page.screenshot({ path: 'reports/final-ui/u3-voiceover.png' });
-  await vo.locator('[data-action="vo-hindi-key"]').click();
-  await expect(page.locator('.modal-dialog')).toBeVisible();
 });
 
 test('[F2-012][F2-013] Recorder: Camera with countdown, level, Pause / Resume, Stop, review, Save to Media and the timeline; Screen and camera saves two files with the camera as picture-in-picture; a refused screen is explained with Retry', async ({

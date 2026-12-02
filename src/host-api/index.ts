@@ -6,7 +6,32 @@ import { standaloneHostApi } from './standalone';
 export type * from './types';
 
 let current: HostApi = standaloneHostApi;
-export const hostApi = (): HostApi => current;
+
+/**
+ * Dev and e2e pages only: a test page may stand in for the Studio host
+ * (`__AIVE_E2E_HOST__`: a user id and a tool runner). Never read in a
+ * production build.
+ */
+interface E2eHost {
+  userId?: string;
+  run?: (tool: string, input: unknown) => Promise<unknown>;
+}
+function e2eHost(): E2eHost | undefined {
+  if (!(import.meta.env.DEV || import.meta.env.MODE === 'e2e'))
+    return undefined;
+  return (globalThis as { __AIVE_E2E_HOST__?: E2eHost }).__AIVE_E2E_HOST__;
+}
+export const hostApi = (): HostApi => {
+  const test = e2eHost();
+  if (!test) return current;
+  return {
+    ...current,
+    host: { ...current.host, userId: () => test.userId ?? null },
+    tools: test.run
+      ? { ...current.tools, run: (tool, input) => test.run!(tool, input) }
+      : current.tools,
+  };
+};
 export function setHostApi(next: HostApi): void {
   current = next;
 }

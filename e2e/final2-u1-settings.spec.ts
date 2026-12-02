@@ -1,49 +1,17 @@
 import { test, expect, menuAction } from './fixtures';
-import { mockStock, GOOD_KEY } from './stock-mock';
 
 test.use({ viewport: { width: 1920, height: 1080 } });
 
-// FINAL2 U1: Settings › Stock & API keys (save, test, clear with a mocked
-// provider) and Appearance › Accent colour (kept per theme).
-test('[F2-001] Settings keys: save masks the key, Test says Working or Key not valid, Clear removes it; Iconify needs no key; offline engines show their status', async ({
+// FINAL2 U1: Settings (no place to enter an API key: owner rule 2026-12-02)
+// and Appearance › Accent colour (kept per theme).
+test('[F2-001] Settings has no keys tab or key field; offline engines show their status', async ({
   page,
 }) => {
-  await mockStock(page);
   await page.goto('/');
   await menuAction(page, '#open-settings');
   const dialog = page.locator('.modal-dialog');
-  await dialog.locator('[data-settings-tab="keys"]').click();
-  await expect(
-    dialog.getByText('Keys stay in this browser.', { exact: false }),
-  ).toBeVisible();
-  await expect(
-    dialog.locator('.key-block[data-provider="iconify"] .key-state'),
-  ).toHaveText('No key needed');
-  const pexels = dialog.locator('.key-block[data-provider="pexels"]');
-  await expect(pexels.locator('.key-state')).toHaveText('Not set');
-  // A wrong key: Test reports it in plain words.
-  await pexels.locator('.key-input').fill('wrong-key-0000');
-  await pexels.locator('[data-key-action="test"]').click();
-  await expect(pexels.locator('.key-result')).toHaveText(/Key not valid/);
-  // The right key: saved, masked, Working.
-  await pexels.locator('.key-input').fill(GOOD_KEY);
-  await pexels.locator('[data-key-action="save"]').click();
-  await expect(pexels.locator('.key-state')).toHaveText('Saved');
-  await expect(pexels.locator('.key-input')).toHaveValue('');
-  await expect(pexels.locator('.key-input')).toHaveAttribute(
-    'placeholder',
-    '••••••••1234',
-  );
-  await pexels.locator('[data-key-action="test"]').click();
-  await expect(pexels.locator('.key-result')).toHaveText('Working');
-  // Kept in this browser, never in the project.
-  expect(
-    await page.evaluate(() =>
-      localStorage.getItem('aive.provider-key.pexels.apiKey'),
-    ),
-  ).toBe(JSON.stringify(GOOD_KEY));
-  await pexels.locator('[data-key-action="clear"]').click();
-  await expect(pexels.locator('.key-state')).toHaveText('Not set');
+  await expect(dialog.locator('[data-settings-tab="keys"]')).toHaveCount(0);
+  await expect(dialog.locator('.key-block[data-provider]')).toHaveCount(0);
   // Offline engines.
   await dialog.locator('[data-settings-tab="offline"]').click();
   // FIX1 F3 (D-289): the offline voice is behind a flag (off), so it is

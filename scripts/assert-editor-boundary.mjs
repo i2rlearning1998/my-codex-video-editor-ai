@@ -26,7 +26,6 @@ export const WRAPPER_DIRS = [
   'mcp-card',
   'site',
   'payments',
-  'providers',
   'ai-brief',
   'training',
   'features',

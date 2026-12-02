@@ -31,33 +31,52 @@ function wav(seconds = 0.4, rate = 24000) {
   return buffer.toString('base64');
 }
 
-async function mockSarvam(page: Page, status = { value: 200 }) {
-  const bodies: string[] = [];
-  allowError(
-    page,
-    (m) => /http (401|402|403)|status of (401|402|403)/.test(m),
-    'The mocked Sarvam answers a bad key and a used-up quota on purpose.',
+/**
+ * Stands in for the Studio host: the page asks the host for voices and speech
+ * (keys stay on the server, the editor never holds one). The WAV is real, so
+ * Preview, Save and the timeline run.
+ */
+async function mockHostVoice(page: Page, status = { value: 200 }) {
+  const calls: { tool: string; input: Record<string, unknown> }[] = [];
+  await page.exposeFunction(
+    '__hostRun',
+    async (tool: string, input: Record<string, unknown>) => {
+      calls.push({ tool, input });
+      if (status.value !== 200) return { __error: status.value };
+      if (tool === 'voice.list') {
+        const all = [
+          { id: 'asha', name: 'Asha', lang: 'hi-IN' },
+          { id: 'ava', name: 'Ava', lang: 'en-US' },
+        ];
+        const lang = String(input.lang ?? '');
+        return {
+          voices: all.filter(
+            (v) => !lang || v.lang.startsWith(lang.slice(0, 2)),
+          ),
+        };
+      }
+      return { base64: wav(), mime: 'audio/wav', durationSec: 0.4 };
+    },
   );
-  await page.route('https://api.sarvam.ai/**', async (route) => {
-    const headers = {
-      'access-control-allow-origin': '*',
-      'access-control-allow-headers': '*',
+  await page.addInitScript(() => {
+    (window as unknown as Record<string, unknown>).__AIVE_E2E_HOST__ = {
+      userId: 'tester',
+      run: async (tool: string, input: unknown) => {
+        const out = await (
+          window as unknown as {
+            __hostRun: (t: string, i: unknown) => Promise<{ __error?: number }>;
+          }
+        ).__hostRun(tool, input);
+        if (out && out.__error)
+          throw Object.assign(new Error('host'), { status: out.__error });
+        return out;
+      },
     };
-    if (route.request().method() === 'OPTIONS')
-      return route.fulfill({ status: 204, headers });
-    bodies.push(route.request().postData() ?? '');
-    if (status.value !== 200)
-      return route.fulfill({ status: status.value, headers, body: '{}' });
-    return route.fulfill({
-      status: 200,
-      headers: { ...headers, 'content-type': 'application/json' },
-      body: JSON.stringify({ audios: [wav()] }),
-    });
   });
-  return bodies;
+  return calls;
 }
 
-test('[FX1-008] one Text to speech tool: a single card, no browser or offline voice, no right-hand Speech panel; with no key an empty state offers each cloud provider and opens Settings at its key', async ({
+test('[FX1-008] one Text to speech tool: a single card, no browser or offline voice, no right-hand Speech panel; with no host voice an empty state says so and asks for no key', async ({
   page,
 }) => {
   await page.goto('/');
@@ -72,34 +91,23 @@ test('[FX1-008] one Text to speech tool: a single card, no browser or offline vo
     'Text to speech',
   );
   const empty = vo(page).locator('.voiceover-empty');
-  await expect(empty).toContainText('Add a free key to make voices');
-  const providers = await empty
-    .locator('[data-provider]')
-    .evaluateAll((els) => els.map((el) => el.getAttribute('data-provider')));
-  expect(providers).toEqual([
-    'sarvam',
-    'google-cloud-tts',
-    'elevenlabs',
-    'minimax',
-  ]);
-  await empty.locator('[data-provider="sarvam"]').click();
-  await expect(page.locator('#key-sarvam-apiKey')).toBeFocused();
-  await page.keyboard.press('Escape');
+  await expect(empty).toContainText('No voice is available yet');
+  await expect(empty.locator('button')).toHaveCount(0);
+  await expect(page.locator('.key-input')).toHaveCount(0);
   // Back returns to the cards.
   await panel(page).locator('[data-action="record-back"]').click();
   await expect(panel(page).locator('[data-record="tts"]')).toBeVisible();
 });
 
-test('[FX1-009] Text to speech with Sarvam (mocked): Hindi voice, text count and Add pause, Preview plays, Save to Media, Add to timeline; a bad key and a used-up quota say so with Copy diagnostics', async ({
+test('[FX1-009] Text to speech with the platform voice (host, no user key): Hindi voice, text count and Add pause, Preview plays, Save to Media, Add to timeline; a server error says so with Copy diagnostics', async ({
   page,
 }) => {
   const status = { value: 200 };
-  const bodies = await mockSarvam(page, status);
-  await page.addInitScript(() =>
-    localStorage.setItem(
-      'aive.provider-key.sarvam.apiKey',
-      JSON.stringify('sarvam-test-key-1234'),
-    ),
+  const calls = await mockHostVoice(page, status);
+  allowError(
+    page,
+    (m) => /http (401|402|403)|status of (401|402|403)/.test(m),
+    'The mocked host answers an error status on purpose.',
   );
   await page.goto('/');
   await showCategory(page, 'Record');
@@ -109,9 +117,10 @@ test('[FX1-009] Text to speech with Sarvam (mocked): Hindi voice, text count and
     .evaluateAll((els) => els.map((el) => (el as HTMLOptionElement).value));
   expect(options).not.toContain('browser');
   expect(options).not.toContain('local-tts');
-  await expect(vo(page).locator('#vo-engine')).toHaveValue('sarvam');
+  expect(options).not.toContain('sarvam');
+  await expect(vo(page).locator('#vo-engine')).toHaveValue('studio-voice');
   await vo(page).locator('#vo-language').selectOption('hi-IN');
-  await expect(vo(page).locator('#vo-voice')).not.toHaveValue('');
+  await expect(vo(page).locator('#vo-voice')).toHaveValue('asha');
   await vo(page).locator('#vo-text').fill('नमस्ते दुनिया');
   await vo(page).locator('[data-action="vo-pause"]').click();
   await page.keyboard.type('फिर मिलेंगे');
@@ -125,9 +134,12 @@ test('[FX1-009] Text to speech with Sarvam (mocked): Hindi voice, text count and
   await expect(vo(page).locator('.voiceover-message')).toHaveText(
     'Saved to Media.',
   );
-  // The pause split the text: two requests, the mark never sent.
-  expect(bodies.length).toBeGreaterThanOrEqual(3);
-  expect(bodies.some((body) => body.includes('[pause]'))).toBe(false);
+  // The pause split the text into requests; the mark is never sent.
+  const speak = calls.filter((c) => c.tool === 'voice.speak');
+  expect(speak.length).toBeGreaterThanOrEqual(3);
+  expect(speak.some((c) => JSON.stringify(c.input).includes('[pause]'))).toBe(
+    false,
+  );
   const asset = (
     (await hook(page)).project.assets as unknown as {
       type: string;
@@ -135,7 +147,7 @@ test('[FX1-009] Text to speech with Sarvam (mocked): Hindi voice, text count and
     }[]
   ).at(-1)!;
   expect(asset.type).toBe('audio');
-  expect(asset.metadata.speech?.providerId).toBe('sarvam');
+  expect(asset.metadata.speech?.providerId).toBe('studio-voice');
   const lanes = (await hook(page)).project.compositions[0]!.tracks.length;
   await vo(page).locator('[data-action="vo-add"]').click();
   await expect
@@ -143,17 +155,15 @@ test('[FX1-009] Text to speech with Sarvam (mocked): Hindi voice, text count and
     .toBe(lanes + 1);
   await vo(page).scrollIntoViewIfNeeded();
   await page.screenshot({ path: 'reports/fix1/f3-tts.png' });
-  // A bad key.
+  // A server error names its status, with Copy diagnostics.
   status.value = 401;
   await vo(page).locator('#vo-text').fill('Another line');
   await vo(page).locator('[data-action="vo-save"]').click();
-  await expect(vo(page).locator('.voiceover-message')).toContainText(
-    'needs a valid key',
-  );
+  await expect(vo(page).locator('.voiceover-message')).toContainText('401');
   await expect(
     vo(page).locator('[data-action="copy-diagnostics"]'),
   ).toBeVisible();
-  // A used-up quota (402), and a 403 that may be either.
+  // A used-up quota (402), and a 403.
   status.value = 402;
   await vo(page).locator('#vo-text').fill('A line');
   await vo(page).locator('[data-action="vo-save"]').click();

@@ -238,6 +238,7 @@ if (typeof document !== 'undefined')
 let menuElement: HTMLElement | null = null;
 let menu: MenuController | null = null;
 let registryApplied = false;
+let registryLoaded = false;
 let audio: HTMLAudioElement | null = null;
 let playing: string | null = null;
 
@@ -254,14 +255,29 @@ export function mountStock(
       m.loadRegistryProviders(signedInUserId(window.localStorage) ?? 'local'),
     )
     .then((changed) => {
-      if (changed && !registryApplied) {
+      registryLoaded = true;
+      if (
+        (changed && !registryApplied) ||
+        !stockProvidersFor(KIND[tab]).length
+      ) {
         registryApplied = true;
         document.dispatchEvent(new Event(KEYS_CHANGED));
       }
     });
   const providers = stockProvidersFor(KIND[tab]);
+  // Stock comes only from the owner's providers, which load after the first
+  // draw: stay registered so the page is drawn again when they arrive.
+  mounted.set(host, { tab, deps });
   if (!providers.length) {
+    host.classList.add('shelf', 'stock-panel');
     host.replaceChildren();
+    if (registryLoaded) {
+      const note = document.createElement('p');
+      note.className = 'stock-message';
+      note.dataset.state = 'empty';
+      note.textContent = t('stock.notAvailable');
+      host.append(note);
+    }
     return;
   }
   const state = stateOf(tab, providers);
