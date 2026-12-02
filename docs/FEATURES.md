@@ -1830,3 +1830,13 @@ Rows P3E-* are Part 1 (`codex/p3-engine`, server and engines), P3W-* are Part 2 
 | SM2-042 | P0 | W10 | Verified | Through the service the Core lists the seeded catalog, a signed manifest exists, an item can be hidden, and only the public key is returned |
 | SM2-043 | P0 | W10 | Verified | The service rejects an empty or malformed upload and a bad rollback number with a clear error |
 
+| SM3-001 | P0 | W10 | Verified | Studio: a new video opens blank in its size and name, no sign-in screen, first copy goes to the Core |
+| SM3-002 | P0 | W10 | Verified | Studio: not signed in goes to the Studio login and the editor does not start |
+| SM3-003 | P0 | W10 | Verified | Studio: a video that is not theirs or is gone shows a plain page, never the editor |
+| SM3-004 | P0 | W10 | Verified | Studio: saved copy opens, changes save with the version they started from, reload brings them back |
+| SM3-005 | P0 | W10 | Verified | Studio: when the Core has a newer version the person is asked, and keeping this tab saves over it |
+| SM3-006 | P1 | W10 | Verified | Studio: the Home box message reaches the Agent room once and the toggle says Agent room |
+| SM3-007 | P1 | W10 | Verified | Without a Studio video the editor behaves as before |
+| SM3-008 | P1 | W10 | Verified | Studio: the way-back link asks the three usual questions and leaves for the project page |
+| SM3-009 | P1 | W10 | Verified | Studio: Save to cloud never makes a second video |
+| SM3-010 | P1 | W10 | Verified | Studio: a video made from a library template starts from it |

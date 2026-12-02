@@ -8,6 +8,8 @@ import {
   type CloudUser,
 } from '../cloud/backend';
 import { createSupabaseBackend } from '../cloud/supabase';
+import { getStudioSession } from '../studio-mode/session';
+import { createCoreCloud } from '../studio-mode/core-cloud';
 import { paymentProviders } from '../payments';
 import { gatewayBase, liveConfig } from './live-config';
 import { remoteGateway, type PanelGateway, type RemoteGateway } from './remote';
@@ -256,9 +258,13 @@ export async function createServices(
   const live = await liveConfig(storage);
   const config = live.config;
   // P2B-12: Supabase accounts when its public settings exist, else local.
-  const account = cloud
-    ? createSupabaseBackend(cloud)
-    : localAccountBackend({ storage, blobs: indexedBlobStore() });
+  // Studio M3: opened from the Studio shell, the account is the Studio login (the Core), not an editor sign-in.
+  const studio = getStudioSession();
+  const account = studio
+    ? createCoreCloud(studio.email)
+    : cloud
+      ? createSupabaseBackend(cloud)
+      : localAccountBackend({ storage, blobs: indexedBlobStore() });
   const usageLog = storageUsageLog(storage);
   const ledgers = new Map<string, CreditLedger>();
   const workspaces = new Map<string, Workspace>();

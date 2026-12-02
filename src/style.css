@@ -12141,3 +12141,22 @@ body:has(.modal-backdrop) .toast-stack {
 .browse-scope[hidden] {
   display: none;
 }
+
+/* Studio M3: the way back to the project, in the top bar */
+.studio-back {
+  display: inline-flex;
+  align-items: center;
+  max-width: 14rem;
+  margin-right: 0.5rem;
+  padding: 0.25rem 0.6rem;
+  border-radius: 8px;
+  color: var(--color-text-muted);
+  text-decoration: none;
+  font-size: 0.85rem;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.studio-back:hover {
+  background: var(--color-bg-hover);
+}

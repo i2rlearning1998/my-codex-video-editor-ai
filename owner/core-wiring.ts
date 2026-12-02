@@ -52,8 +52,8 @@ export async function main(args: string[]): Promise<number> {
     (await client.refresh()) === 'unchanged',
   );
   // Files are named by their SHA-256: fetch one through the Core and compare.
-  const entry = client.entries('elements')[0];
-  if (entry) {
+  const entry = client.entries('elements').find((e) => e.thumbUrl);
+  if (entry?.thumbUrl) {
     const response = await fetch(client.url(entry.thumbUrl));
     const bytes = new Uint8Array(await response.arrayBuffer());
     const stem = entry.thumbUrl.split('/').pop()?.split('.')[0] ?? '';

@@ -39,6 +39,12 @@ import {
 } from './auth-gate';
 import { createProjectFromSettings } from './project/new-project';
 import { initTheme } from './ui/theme';
+import { getStudioSession, studioUserKey } from './studio-mode/session';
+import { createCoreCloud } from './studio-mode/core-cloud';
+import { studioHostApi } from './studio-mode/host';
+import { StudioSaver } from './studio-mode/saver';
+import { writeLink } from './sync/cloud-links';
+import { mountStudioChrome } from './studio-mode/chrome';
 import { initAccent } from './ui/accent';
 import { mountTooltips } from './ui/components/tooltip';
 import './style.css';
@@ -46,6 +52,9 @@ import './style.css';
 // Standalone build: the signed catalog + baseline pack are the library door.
 // Studio installs its own host before the editor mounts.
 setHostApi(standaloneWrapperHost());
+// Studio M3: opened by the Studio shell, the video's document comes from the Core (see src/studio-mode).
+const studio = getStudioSession();
+if (studio) setHostApi(studioHostApi(standaloneWrapperHost(), studio.meta));
 initTheme();
 initAccent();
 mountTooltips();
@@ -68,8 +77,10 @@ document.addEventListener(
 let store: LocalProjectStore | undefined;
 // P2-R2 (P2B-13): each signed-in person has their own autosave slot and
 // Projects; the data made before accounts goes to the first person.
-const me = signedInUserId(window.localStorage) ?? 'local';
-const legacy = claimLocalData(window.localStorage, me);
+const me = studio
+  ? studioUserKey(studio.email)
+  : (signedInUserId(window.localStorage) ?? 'local');
+const legacy = studio ? false : claimLocalData(window.localStorage, me);
 // TL-001: documents open with every top-level layer as a clip on a track.
 const openable = (project: unknown) => {
   const { project: adopted, adopted: count } = adoptFreeLayers(
@@ -88,9 +99,16 @@ let recoveredProject: ReturnType<typeof openable> | undefined;
 try {
   store = new LocalProjectStore(
     window.localStorage,
-    autosaveKey('ai-native-editor:project', me, legacy),
+    // Studio: this browser's own safety copy is kept per video; the Core's copy is what opens.
+    autosaveKey(
+      'ai-native-editor:project',
+      studio ? `${me}#${studio.params.videoId}` : me,
+      legacy,
+    ),
   );
-  const loaded = store.load();
+  const loaded = studio
+    ? { project: null, recovered: false, warning: null }
+    : store.load();
   if (loaded.project) {
     const opened = openable(loaded.project);
     if (loaded.recovered) {
@@ -106,6 +124,18 @@ try {
   initialMessage = `Local persistence paused to protect existing data. JSON export remains available. ${String(error)}`;
 }
 
+// Studio: the saved document of this video (a video never opened starts blank, below).
+let studioNote = '';
+if (studio?.doc) {
+  try {
+    const opened = openable(deserializeProject(studio.doc));
+    initialProject = opened.project;
+    initialMessage =
+      t('studio.opened', { name: opened.project.metadata.name }) + opened.note;
+  } catch (error) {
+    studioNote = String(error);
+  }
+}
 const engine = new EditorEngine(initialProject, {
   onListenerError: (error) => console.error('Editor observer failed', error),
 });
@@ -158,6 +188,9 @@ const mirrorSoon = () => {
   clearTimeout(mirrorTimer);
   mirrorTimer = setTimeout(() => void mirrorNow(), 800);
 };
+// Studio: the Core backs the cloud (one object, so it remembers the saved version of this video).
+const coreCloud = studio ? createCoreCloud(studio.email) : undefined;
+let studioSaver: StudioSaver | undefined;
 let chatSettingsNow = (): { enabled: boolean; maxMessagesPerDay: number } => ({
   enabled: true,
   maxMessagesPerDay: 50,
@@ -172,6 +205,8 @@ const shell = mountEditorShell(
             store!.save(engine.state);
             shell.message(t('status.saved'));
             shell.setSaveStatus('saved');
+            // Studio: Ctrl+S also sends it to the Core now.
+            void studioSaver?.flush();
           },
         }
       : {}),
@@ -181,13 +216,25 @@ const shell = mountEditorShell(
     beforeLeave: async () => {
       autosave?.flush();
       await mirrorNow();
+      // Studio: the Core's copy is up to date before the tab goes back to the shell.
+      await studioSaver?.flush();
     },
+    ...(studio
+      ? {
+          leaveTo: () =>
+            location.assign(`/#/project/${studio.meta.project_id}`),
+        }
+      : {}),
     cloud: (() => {
       let backend: ReturnType<typeof makeCloudBackend> | undefined;
       return {
-        backend: () => (backend ??= makeCloudBackend(localStorage)),
-        signedIn: () => signedInUserId(localStorage) !== null,
+        backend: () =>
+          (backend ??= studio
+            ? Promise.resolve(coreCloud!)
+            : makeCloudBackend(localStorage)),
+        signedIn: () => (studio ? true : signedInUserId(localStorage) !== null),
         limitBytes: () => {
+          if (studio) return studio.quotaBytes;
           try {
             const mb = (
               JSON.parse(localStorage.getItem(LIMITS_KEY(me)) ?? 'null') as {
@@ -375,7 +422,8 @@ const autosave = store
       // H2: the top bar shows the save state; a background save does not
       // replace the last message (a refusal must stay readable).
       onSaved: () => {
-        shell.setSaveStatus('saved');
+        // Studio: "saved" means saved in the Core (the studio saver says so).
+        if (!studio) shell.setSaveStatus('saved');
         mirrorSoon();
         tabGuard?.saved();
       },
@@ -392,9 +440,10 @@ window.addEventListener('pagehide', flush);
 // APP-018: closing while a save is still pending (it could not be written)
 // asks the browser to warn first.
 const beforeUnload = (event: BeforeUnloadEvent) => {
-  if (!autosave?.pending) return;
-  autosave.flush();
-  if (autosave.pending) {
+  if (!autosave?.pending && !studioSaver?.pending) return;
+  autosave?.flush();
+  void studioSaver?.flush();
+  if (autosave?.pending || studioSaver?.pending) {
     event.preventDefault();
     event.returnValue = '';
   }
@@ -458,13 +507,81 @@ if (recoveredProject) {
     }
   });
 }
+// Studio M3: a new video starts blank in the size Admin's type gave it, named after the video; its first save makes the
+// Core copy. Every change after that is saved to the Core (quietly, 2.5 s later).
+if (studio) {
+  const meta = studio.meta;
+  if (!studio.doc || studioNote) {
+    const [width, height] = ASPECT_SIZES[meta.aspect] ?? ASPECT_SIZES['16:9']!;
+    createProjectFromSettings(
+      { name: meta.title, width, height, fps: 30, background: '#ffffff' },
+      engine,
+      meta.id,
+    );
+    if (studioNote) shell.message(t('studio.docUnreadable'));
+    // A video made from a template starts from it (the library must have loaded; it is waited for).
+    else if (meta.template_id)
+      void shell.applyLibraryTemplate(meta.template_id).then((ok) => {
+        if (!ok) shell.message(t('studio.templateMissing'));
+      });
+  }
+  // The editor's own cloud link: this video's cloud copy is this video (so "Save to cloud" never makes a second one).
+  writeLink(window.localStorage, meta.id, {
+    cloudId: meta.id,
+    revision: studio.rev,
+  });
+  const collect = () => ({
+    name: engine.state.metadata.name,
+    schemaVersion: engine.state.schemaVersion,
+    document: serializeProject(engine.state),
+  });
+  studioSaver = new StudioSaver({
+    cloud: coreCloud!,
+    videoId: meta.id,
+    revision: studio.rev,
+    collect,
+    status: (state, text) =>
+      shell.setSaveStatus(state, state === 'saved' ? t('studio.saved') : text),
+    message: (text) => shell.message(text),
+    onConflict: () =>
+      confirmDialog(t('studio.conflictBody'), {
+        titleText: t('studio.conflictTitle'),
+        confirmLabel: t('studio.keepMine'),
+        cancelLabel: t('studio.useTheirs'),
+      }).then((keep) => {
+        if (keep) return 'mine' as const;
+        // Leave without saving this tab's copy; the newer version loads fresh.
+        window.removeEventListener('pagehide', flush);
+        window.removeEventListener('beforeunload', beforeUnload);
+        location.reload();
+        return 'theirs' as const;
+      }),
+  });
+  // What the Core already holds is not sent again.
+  if (studio.doc && !studioNote) {
+    studioSaver.markSaved(studio.doc, studio.rev);
+    shell.setSaveStatus('saved', t('studio.saved'));
+  }
+  engine.on('state:changed', () => studioSaver?.schedule());
+  // A video that was never saved gets its first Core copy now.
+  if (!studio.doc || studioNote) studioSaver.schedule();
+  mountStudioChrome({
+    root: document.querySelector<HTMLElement>('#app')!,
+    meta,
+    view: studio.params.view,
+    openAgent: () => shell.session.setLayout('ai'),
+  });
+}
 // P2-R1: the user panel opens the editor on a project, a new blank project,
 // or a plan Director approved (built by the AI importer's own Build video).
 const handoff = readHandoff(location.search);
 // ROUND-B: the panel opens a Video in AI mode with ?ai=1 (and, from the
 // Home box, the first message in session storage).
-const wantsAi = new URLSearchParams(location.search).get('ai') === '1';
-if (wantsAi && !handoff) history.replaceState(null, '', location.pathname);
+const wantsAi = studio
+  ? studio.params.view === 'agent'
+  : new URLSearchParams(location.search).get('ai') === '1';
+if (wantsAi && !handoff && !studio)
+  history.replaceState(null, '', location.pathname);
 const openAi = () => {
   if (wantsAi) shell.session.setLayout('ai');
 };

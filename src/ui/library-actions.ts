@@ -110,6 +110,8 @@ export interface LibraryActions {
   ): void;
   /** I2: a template saved in this browser (My Templates). */
   insertMine(template: MyTemplate): void;
+  /** Studio M3: a template chosen in the Studio shell fills a new video (no question asked). False: not loaded (yet). */
+  applyTemplate(id: string): boolean;
   /** The item a drag carries, by id. */
   find(id: string): LibraryItem | undefined;
   /**
@@ -341,6 +343,16 @@ export function createLibraryActions(options: {
         at,
         time,
       )();
+    },
+    applyTemplate(id) {
+      const item = items.find((i) => i.id === id);
+      if (!item || item.type !== 'template') return false;
+      try {
+        run(itemName(item), libraryBuild(item, undefined), 'replace');
+      } catch (error) {
+        report(error);
+      }
+      return true;
     },
     insertMine(template) {
       try {

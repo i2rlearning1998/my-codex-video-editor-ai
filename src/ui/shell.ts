@@ -422,6 +422,8 @@ export interface ShellActions {
   cloud?: ShellCloud;
   /** Called before the editor hands over to the panel (saves the project's copy in the Projects library). */
   beforeLeave?: () => Promise<void>;
+  /** Studio M3: where "leave the editor" goes (the Studio project page); standalone: the browser's Back. */
+  leaveTo?: () => void;
 }
 export interface ShellCloud {
   backend(): Promise<CloudAccount>;
@@ -8424,7 +8426,7 @@ export function mountEditorShell(
     dot.className = `project-dot ${status === 'unsaved' ? '' : status}`.trim();
     text.textContent =
       status === 'saved'
-        ? t('status.saved')
+        ? (detail ?? t('status.saved'))
         : status === 'saving'
           ? t('status.saving')
           : status === 'error'
@@ -8953,7 +8955,8 @@ export function mountEditorShell(
     const leave = async () => {
       await actions.beforeLeave?.().catch(() => undefined);
       leaving = true;
-      history.go(-2);
+      if (actions.leaveTo) actions.leaveTo();
+      else history.go(-2);
     };
     const sendThenLeave = async () => {
       try {
@@ -9161,6 +9164,14 @@ export function mountEditorShell(
         fileName: 'director.plan.json',
         autoBuild: true,
       }),
+    /** Studio M3: fills the open (new) video with a library template once the library has loaded; false if it never appears. */
+    applyLibraryTemplate: async (id: string): Promise<boolean> => {
+      for (let i = 0; i < 50; i++) {
+        if (libraryActions.applyTemplate(id)) return true;
+        await new Promise((r) => setTimeout(r, 300));
+      }
+      return false;
+    },
     /** FX10: Duplicate project copies the project-wise libraries too. */
     copyProjectLibraries: async (from: string, to: string) => {
       await myLibrary.copyProject(from, to);
