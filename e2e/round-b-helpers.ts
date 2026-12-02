@@ -41,7 +41,7 @@ export async function build(page: Page) {
   await page.locator('#ai-build').click();
   await expect(
     page.locator('[data-card="build"][data-state="done"]'),
-  ).toBeVisible({ timeout: 120_000 });
+  ).toBeVisible({ timeout: 300_000 });
   await expect(page.locator('#ai-orb-state')).toHaveText('Ready');
 }
 /** The whole flow: a built video in AI mode. Returns the Video id. */

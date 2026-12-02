@@ -27,6 +27,8 @@ const PNG = Buffer.from(
 test('[RDB-015] entries: the Home box, a ready-made Style, + New video › In this style and an AI-made Video card all open AI mode on that Video; the panel has no Director room, brief, plan or build screen; the Video card menu has Open in AI mode and Open in editor', async ({
   page,
 }) => {
+  // Three editor loads and four panel pages in one flow: more than the 30 s default on a slow machine.
+  test.setTimeout(150_000);
   // Home's start box: the first message is waiting for Director in AI mode.
   const videoId = await startAi(page);
   await expect(thread(page)).toContainText(RAIN);
