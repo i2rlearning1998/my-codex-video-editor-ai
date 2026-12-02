@@ -6,7 +6,6 @@
 import { t } from '../i18n';
 import {
   ProviderError,
-  hasKeys,
   type Provider,
   type ProviderErrorCode,
   type StockItem,
@@ -15,10 +14,11 @@ import {
 import { iconSvg } from './icons';
 import { drags } from './drag-controller';
 import { createMenu, placeMenuAt, type MenuController } from './context-menu';
-import { stockProvidersFor, KEYS_CHANGED } from './services';
+import { stockProvidersFor } from './services';
+/** Fired when the owner's provider list was loaded: stock pages redraw. */
+const KEYS_CHANGED = 'aive-stock-providers-changed';
 import { signedInUserId } from '../auth-gate';
 import { openModal, type ModalHandle } from './components/modal';
-import { developerMode } from './developer-mode';
 import { diagnosticsButton } from './diagnostics';
 
 export type StockTab = 'photos' | 'videos' | 'icons' | 'stickers' | 'audio';
@@ -54,7 +54,6 @@ export interface StockDeps {
       onProgress: (loaded: number, total: number) => void;
     },
   ): Promise<void>;
-  openKeys(): void;
   report(error: unknown): void;
 }
 
@@ -203,9 +202,8 @@ export function dedupe(
 const stateOf = (tab: StockTab, providers: readonly Provider[]): TabState => {
   let state = states.get(tab);
   if (!state || !providers.some((p) => p.id === state!.providerId)) {
-    const withKey = providers.find((p) => hasKeys(p));
     state = {
-      providerId: (withKey ?? providers[0])!.id,
+      providerId: providers[0]!.id,
       query: '',
       orientation: '',
       category: '',
@@ -223,7 +221,7 @@ const stateOf = (tab: StockTab, providers: readonly Provider[]): TabState => {
   return state;
 };
 
-/** Mounted stock pages; a saved or cleared key re-mounts them. */
+/** Mounted stock pages; a changed provider list re-mounts them. */
 const mounted = new Map<HTMLElement, { tab: StockTab; deps: StockDeps }>();
 if (typeof document !== 'undefined')
   document.addEventListener(KEYS_CHANGED, () => {
@@ -798,35 +796,15 @@ export function mountStock(
   const render = () => {
     body.replaceChildren();
     const p = provider();
-    if (!hasKeys(p)) {
-      body.append(
-        developerMode()
-          ? message(
-              t('stock.noKey', {
-                provider: p.name,
-                what: t(`stock.what.${tab}`),
-              }),
-              'key',
-              { label: t('stock.addKey'), run: deps.openKeys },
-            )
-          : message(t('stock.notAvailable'), 'empty'),
-      );
-      return;
-    }
     if (state.status === 'loading') {
       body.append(message(t('stock.loading'), 'loading'));
       return;
     }
     if (state.status === 'error') {
-      const code =
-        state.error instanceof ProviderError ? state.error.code : 'NETWORK';
-      const card = message(
-        stockErrorText(state.error, p.name, tab),
-        'error',
-        code === 'KEY_INVALID'
-          ? { label: t('stock.checkKey'), run: deps.openKeys }
-          : { label: t('stock.retry'), run: () => void runSearch(true) },
-      );
+      const card = message(stockErrorText(state.error, p.name, tab), 'error', {
+        label: t('stock.retry'),
+        run: () => void runSearch(true),
+      });
       // FIX1 F4: what failed, where, and the HTTP status (never the key).
       const error = state.error;
       card.append(
@@ -871,7 +849,6 @@ export function mountStock(
   const defaultQuery = () => t(`stock.defaultQuery.${tab}`);
   const runSearch = async (fresh: boolean) => {
     const p = provider();
-    if (!hasKeys(p)) return render();
     state.controller?.abort();
     const controller = new AbortController();
     state.controller = controller;
@@ -941,11 +918,7 @@ export function mountStock(
       void runSearch(true);
     }
   };
-  if (
-    state.status === 'idle' ||
-    (state.status === 'error' && hasKeys(provider()))
-  )
-    void runSearch(true);
+  if (state.status === 'idle' || state.status === 'error') void runSearch(true);
   else render();
   // A drop elsewhere (canvas, timeline) imports through the same job list.
   host.addEventListener('stock-drop', ((event: CustomEvent) => {

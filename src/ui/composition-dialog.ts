@@ -14,12 +14,7 @@ import {
   type CompositionSlot,
 } from '../composition';
 import type { LibraryItem } from '../library/schema';
-import {
-  hasKeys,
-  importStockItem,
-  type StockItem,
-  type StockKind,
-} from '../providers';
+import { importStockItem, type StockItem, type StockKind } from '../providers';
 import { openModal } from './components/modal';
 import { iconSvg } from './icons';
 import { stockProvidersFor } from './services';
@@ -34,7 +29,6 @@ export interface CompositionBuildDeps {
   addScenes(project: Project): void;
   /** Replaces the open project (after a confirm). */
   openProject(project: Project): Promise<void>;
-  openKeys(): void;
   report(error: unknown): void;
 }
 
@@ -140,17 +134,12 @@ export function openCompositionBuild(
 
   const stockSearch = (slot: CompositionSlot, host: HTMLElement) => {
     host.replaceChildren();
-    const provider = stockProvidersFor(STOCK[kindOf(slot)]!).find(hasKeys);
+    const provider = stockProvidersFor(STOCK[kindOf(slot)]!)[0];
     if (!provider) {
       const p = document.createElement('p');
       p.className = 'settings-note';
-      p.textContent = t('composition.stockNoKey');
-      const button = document.createElement('button');
-      button.type = 'button';
-      button.className = 'button secondary sm';
-      button.textContent = t('stock.addKey');
-      button.onclick = () => deps.openKeys();
-      host.append(p, button);
+      p.textContent = t('stock.notAvailable');
+      host.append(p);
       return;
     }
     const input = document.createElement('input');

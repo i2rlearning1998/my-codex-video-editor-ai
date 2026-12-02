@@ -1,17 +1,41 @@
 import { describe, it, expect, vi } from 'vitest';
 import {
-  createPixabay,
   importStockItem,
   createNetwork,
   attachStockLicense,
+  type StockItem,
 } from '../../src/providers';
 import { assetSchema } from '../../src/core/model';
-import { setup } from './helpers';
-const sample = async () => {
-  const deps = setup('pixabay-images');
-  return (await createPixabay(deps).search({ kind: 'stock-image', query: 'x' }))
-    .items[0]!;
-};
+const sample = async (): Promise<StockItem> => ({
+  id: '42',
+  providerId: 'pixabay',
+  kind: 'stock-image',
+  title: 'A lake',
+  thumbUrl: 'https://cdn.example.org/t.jpg',
+  previewUrl: 'https://cdn.example.org/p.jpg',
+  width: 1280,
+  height: 720,
+  durationSec: 0,
+  author: 'Mira',
+  authorUrl: 'https://example.org/mira',
+  sourceUrl: 'https://example.org/42',
+  tags: ['lake'],
+  license: {
+    name: 'Content licence',
+    url: 'https://example.org/licence',
+    attributionRequired: false,
+    commercialUse: true,
+  },
+  files: [
+    {
+      quality: 'large',
+      url: 'https://cdn.example.org/large.jpg',
+      width: 1280,
+      height: 720,
+      mime: 'image/jpeg',
+    },
+  ],
+});
 describe('stock import', () => {
   it('returns file bytes and licence record accepted inside existing media metadata', async () => {
     const item = await sample(),

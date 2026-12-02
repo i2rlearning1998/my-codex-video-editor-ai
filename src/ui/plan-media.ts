@@ -6,7 +6,6 @@
 // on a DEV or e2e page without one. Loaded lazily, only for a v4 build.
 import type { Asset } from '../core';
 import {
-  hasKeys,
   importStockItem,
   type LicenseMeta,
   type StockItem,
@@ -87,11 +86,6 @@ export function registryMedia(o: RegistryMediaOptions) {
           throw new ToolError(
             'not-available',
             'it cannot search for this kind here.',
-          );
-        if (!hasKeys(client))
-          throw new ToolError(
-            'not-available',
-            'its key is not saved in Settings.',
           );
         const found = await client.search({
           kind,

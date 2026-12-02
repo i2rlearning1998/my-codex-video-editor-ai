@@ -1,113 +1,34 @@
 import { describe, it, expect, vi, afterEach } from 'vitest';
 import {
   createProviderRegistry,
-  createPixabay,
-  createPexels,
-  createFreesound,
-  createIconify,
-  createKeyStore,
-  maskKey,
-  testKey,
   createSearchCache,
   createNetwork,
   retryAfter,
   searchCacheKey,
 } from '../../src/providers';
-import type { CacheEntry, KeyStorage } from '../../src/providers';
-import { setup } from './helpers';
+import type { CacheEntry, Provider } from '../../src/providers';
 afterEach(() => vi.useRealTimers());
-const storage = (): KeyStorage => {
-  const data = new Map<string, string>();
-  return {
-    getItem: (k) => data.get(k) ?? null,
-    setItem: (k, v) => {
-      data.set(k, v);
-    },
-    removeItem: (k) => {
-      data.delete(k);
-    },
-  };
-};
 describe('provider framework', () => {
   it('registry registers, lists, gets and filters kinds without claiming speech support', () => {
-    const registry = createProviderRegistry(),
-      p = createPexels();
+    const registry = createProviderRegistry();
+    const p: Provider = {
+      id: 'demo',
+      name: 'Demo',
+      kinds: ['stock-video'],
+      requiresKey: false,
+      keyFields: [],
+      attribution: { text: 'Demo', url: '' },
+      search: async () => ({ items: [], total: 0, nextPage: null }),
+      getDownload: async () => {
+        throw new Error('not used');
+      },
+    };
     registry.register(p);
-    expect(registry.get('pexels')).toBe(p);
+    expect(registry.get('demo')).toBe(p);
     expect(registry.listByKind('stock-video')).toEqual([p]);
     expect(registry.listByKind('speech-tts')).toEqual([]);
     expect(registry.list()).toHaveLength(1);
     expect(() => registry.register(p)).toThrow();
-  });
-  it('keys round trip per provider/field; multi-field requirements and masking', () => {
-    const s = storage(),
-      keys = createKeyStore(() => s);
-    keys.setKey('one', 'token', 'long-secret-token');
-    keys.setKey('one', 'region', 'west');
-    keys.setKey('two', 'token', 'other');
-    const fresh = createKeyStore(() => s);
-    expect(fresh.getKey('one', 'token')).toBe('long-secret-token');
-    expect(fresh.getKey('one', 'region')).toBe('west');
-    fresh.clearKey('one', 'token');
-    expect(fresh.getKey('one', 'token')).toBe('');
-    expect(fresh.getKey('two', 'token')).toBe('other');
-    expect(maskKey('long-secret-token')).toBe('••••••••oken');
-    expect(maskKey('short')).not.toContain('short');
-    expect(maskKey('')).toBe('');
-    const p = {
-      ...createPexels(),
-      id: 'one',
-      keyFields: [
-        { id: 'token', label: 'Token', secret: true },
-        { id: 'region', label: 'Region', secret: false },
-      ],
-    };
-    expect(fresh.hasKeys(p)).toBe(false);
-    fresh.setKey('one', 'token', 'new');
-    expect(fresh.hasKeys(p)).toBe(true);
-  });
-  it('corrupt or throwing storage does not crash or expose data', () => {
-    const corrupt = {
-      getItem: () => '{bad',
-      setItem: () => {
-        throw Error('private');
-      },
-      removeItem: () => {
-        throw Error('private');
-      },
-    };
-    const k = createKeyStore(() => corrupt);
-    expect(k.getKey('x')).toBe('');
-    k.setKey('x', 'apiKey', 'secret');
-    expect(k.getKey('x')).toBe('secret');
-    k.clearKey('x');
-    expect(k.getKey('x')).toBe('');
-    expect(
-      createKeyStore(() => {
-        throw Error('disabled');
-      }).getKey('x'),
-    ).toBe('');
-  });
-  it('testKey always makes one uncached cheap request and returns sanitized typed results', async () => {
-    const deps = setup('pexels-photos'),
-      p = createPexels(deps);
-    expect(await testKey(p)).toEqual({ status: 'ok' });
-    expect(await testKey(p)).toEqual({ status: 'ok' });
-    expect(deps.fetch).toHaveBeenCalledTimes(2);
-    deps.fetch.mockRejectedValue(Error('private-pexels'));
-    expect(await testKey(p)).toMatchObject({
-      status: 'network',
-      code: 'NETWORK',
-    });
-    deps.fetch.mockResolvedValue(
-      new Response('private-pexels', { status: 401 }),
-    );
-    const result = await testKey(p);
-    expect(result).toMatchObject({
-      status: 'invalid-key',
-      code: 'KEY_INVALID',
-    });
-    expect(JSON.stringify(result)).not.toContain('private-');
   });
   it('cache persists across instances, expires exactly at TTL, returns isolated copies', async () => {
     let now = 0;
@@ -175,31 +96,5 @@ describe('provider framework', () => {
     );
     await vi.advanceTimersByTimeAsync(10);
     await timed;
-  });
-});
-describe.each([
-  ['Pixabay', createPixabay, 'pixabay-images', 'stock-image'],
-  ['Pexels', createPexels, 'pexels-photos', 'stock-image'],
-  ['Iconify', createIconify, 'iconify', 'icon'],
-  ['Freesound', createFreesound, 'freesound', 'stock-audio'],
-] as const)('%s shared errors', (name, create, fixture, kind) => {
-  it('maps key invalid, rate limit, server and malformed JSON without secrets', async () => {
-    for (const [status, code] of [
-      [401, 'KEY_INVALID'],
-      [429, 'RATE_LIMITED'],
-      // FIX1 F2: an error status is named with its number.
-      [503, 'HTTP'],
-      [200, 'BAD_RESPONSE'],
-    ] as const) {
-      const deps = setup(fixture);
-      deps.fetch.mockResolvedValue(new Response('private-secret', { status }));
-      const provider = create(deps);
-      await expect(
-        provider.search({ kind, query: name }),
-      ).rejects.toMatchObject({
-        code,
-        ...(code === 'HTTP' ? { status } : {}),
-      });
-    }
   });
 });

@@ -64,7 +64,7 @@ export interface SttEngine {
   ready: boolean;
   label: string;
   note: string;
-  fix?: 'keys' | 'offline';
+  fix?: 'offline';
 }
 
 /** Dev/test only: a deterministic STT engine, active when a test sets
@@ -141,7 +141,6 @@ export function sttEngines(): SttEngine[] {
           : 'captions.engine.needsKey',
       ),
       note: state === 'ready' ? '' : t('captions.engine.needsKeyNote'),
-      ...(state === 'ready' ? {} : { fix: 'keys' as const }),
     });
   }
   return engines;
@@ -404,9 +403,7 @@ function enginePicker(picks: Picks, onChange: () => void) {
         fix.type = 'button';
         fix.className = 'caption-engine-fix';
         fix.dataset.fix = engine.fix;
-        fix.textContent = t(
-          engine.fix === 'keys' ? 'captions.fix.keys' : 'captions.fix.offline',
-        );
+        fix.textContent = t('captions.fix.offline');
         fix.title = engine.note;
         fix.onclick = () => openSettings(engine.fix);
         row.append(fix);

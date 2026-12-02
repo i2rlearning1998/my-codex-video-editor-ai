@@ -1,7 +1,27 @@
 import { assertActive, ProviderError } from './errors';
 import { createNetwork, type Network } from './net';
-import { download } from './shared';
-import type { StockItem, LicenseMeta } from './types';
+import type { StockFile, StockItem, LicenseMeta } from './types';
+
+const isHttps = (value: string): boolean => {
+  try {
+    return new URL(value).protocol === 'https:';
+  } catch {
+    return false;
+  }
+};
+/** The file of an item at one quality; only https files may be downloaded. */
+function download(
+  item: StockItem,
+  quality: string,
+  providerId: string,
+  signal?: AbortSignal,
+): StockFile {
+  assertActive(signal);
+  if (item.providerId !== providerId) throw new ProviderError('BAD_RESPONSE');
+  const file = item.files.find((file) => file.quality === quality);
+  if (!file || !isHttps(file.url)) throw new ProviderError('BAD_RESPONSE');
+  return { ...file };
+}
 export interface ImportOptions {
   signal?: AbortSignal;
   maxBytes?: number;

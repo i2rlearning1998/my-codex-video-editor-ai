@@ -1,6 +1,7 @@
-// FINAL2 U1: Settings. General (animations, Q5), Appearance (accent colour),
-// Stock & API keys, and Offline voice & captions. Keys stay in this browser
-// (src/providers/keys.ts); nothing here is a project edit or an undo step.
+// FINAL2 U1: Settings. General (animations, Q5), Appearance (accent colour)
+// and Offline voice & captions. There is no place to enter an API key: voice,
+// stock and AI come from the host (owner rule 2026-12-02). Nothing here is a
+// project edit or an undo step.
 import { t } from '../i18n';
 import { setTextSpellcheck, textSpellcheck } from './feature-flags';
 import {
@@ -9,16 +10,6 @@ import {
   type AccentPalette,
   type AppearanceMode,
 } from '../appearance';
-import {
-  getKey,
-  setKey,
-  clearKey,
-  maskKey,
-  testKey,
-  ProviderError,
-  type Provider,
-} from '../providers';
-import type { SpeechProvider } from '../speech';
 import { diagnosticsButton } from './diagnostics';
 import { longTaskFacts, watchLongTasks } from './long-tasks';
 import { whisperSelfTest } from '../speech/whisper-worker-client';
@@ -35,20 +26,14 @@ import {
   systemReducesMotion,
 } from './motion';
 import { accentChoices, setAccent } from './accent';
-import {
-  stockProviders,
-  voiceServices,
-  speechRegistry,
-  KEYS_CHANGED,
-} from './services';
+import { speechRegistry } from './services';
 import { engineTabsVisible } from './developer-mode';
 import { localEngines, type LocalEngineView } from './local-engines';
 
-export type SettingsTab = 'general' | 'appearance' | 'keys' | 'offline';
-// FIX7: the editor never asks for third-party keys; that tab is Developer mode.
+export type SettingsTab = 'general' | 'appearance' | 'offline';
 const TABS: SettingsTab[] = engineTabsVisible()
-  ? ['general', 'appearance', 'keys', 'offline']
-  : // FIX9: engines, keys and the offline model are the owner's, not theirs.
+  ? ['general', 'appearance', 'offline']
+  : // FIX9: engines and the offline model are the owner's, not theirs.
     ['general', 'appearance'];
 
 const esc = (value: string) =>
@@ -59,225 +44,6 @@ const esc = (value: string) =>
         c
       ]!,
   );
-
-/** FIX1 F4: the last key-test failure per provider (diagnostics). */
-export const lastKeyError = new Map<string, ProviderError>();
-/** Voice services whose key can be checked with a free list request. */
-const LISTABLE = new Set(['google-cloud-tts', 'elevenlabs', 'minimax']);
-
-export type KeyTestOutcome =
-  | 'ok'
-  | 'invalid'
-  | 'rate'
-  | 'network'
-  | 'missing'
-  | 'later'
-  // FIX1 F2: the truthful failure classes.
-  | 'offline'
-  | 'timeout'
-  | 'http'
-  | 'blocked';
-export function testOutcomeText(
-  outcome: KeyTestOutcome,
-  retryAt?: number,
-  status?: number,
-) {
-  if (outcome === 'rate' && retryAt) {
-    const seconds = Math.max(1, Math.ceil((retryAt - Date.now()) / 1000));
-    return t('settings.keys.result.rateIn', { seconds });
-  }
-  return t(`settings.keys.result.${outcome}`, { status: status ?? '' });
-}
-const fromCode = (code: string): KeyTestOutcome =>
-  code === 'KEY_INVALID'
-    ? 'invalid'
-    : code === 'KEY_MISSING'
-      ? 'missing'
-      : code === 'RATE_LIMITED'
-        ? 'rate'
-        : code === 'OFFLINE'
-          ? 'offline'
-          : code === 'TIMEOUT'
-            ? 'timeout'
-            : code === 'HTTP'
-              ? 'http'
-              : code === 'CORS_BLOCKED'
-                ? 'blocked'
-                : 'network';
-
-async function runTest(
-  provider: Provider | SpeechProvider,
-): Promise<{ outcome: KeyTestOutcome; retryAt?: number; status?: number }> {
-  if (!provider.keyFields.every((f) => getKey(provider.id, f.id)))
-    return { outcome: 'missing' };
-  if ('kinds' in provider) {
-    const result = await testKey(provider);
-    if (result.status === 'ok') return { outcome: 'ok' };
-    if (result.error) lastKeyError.set(provider.id, result.error);
-    return {
-      outcome: fromCode(result.code),
-      ...(result.retryAt ? { retryAt: result.retryAt } : {}),
-      ...(result.error?.status ? { status: result.error.status } : {}),
-    };
-  }
-  if (LISTABLE.has(provider.id) && 'listVoices' in provider) {
-    try {
-      await provider.listVoices();
-      return { outcome: 'ok' };
-    } catch (error) {
-      if (error instanceof ProviderError) {
-        lastKeyError.set(provider.id, error);
-        return {
-          outcome: fromCode(error.code),
-          ...(error.retryAt ? { retryAt: error.retryAt } : {}),
-          ...(error.status ? { status: error.status } : {}),
-        };
-      }
-      return { outcome: 'network' };
-    }
-  }
-  return { outcome: 'later' };
-}
-
-function keyBlock(provider: Provider | SpeechProvider): string {
-  const hint = esc(t(`settings.keys.hint.${provider.id}`));
-  if (!provider.requiresKey || !provider.keyFields.length)
-    return `<section class="key-block" data-provider="${provider.id}">
-      <header class="key-block-head"><h4>${esc(provider.name)}</h4><span class="key-state" data-state="none">${t('settings.keys.noKey')}</span></header>
-      <p class="settings-note">${hint}</p>
-    </section>`;
-  const fields = provider.keyFields
-    .map(
-      (field) => `<div class="key-field">
-        <label class="key-label" for="key-${provider.id}-${field.id}">${esc(field.label)}</label>
-        <div class="key-input-row">
-          <input id="key-${provider.id}-${field.id}" class="key-input" data-field="${field.id}" type="${field.secret ? 'password' : 'text'}" autocomplete="off" spellcheck="false" />
-          ${field.secret ? `<button type="button" class="button ghost sm key-show" data-show="${field.id}" aria-pressed="false">${t('settings.keys.show')}</button>` : ''}
-        </div>
-      </div>`,
-    )
-    .join('');
-  return `<section class="key-block" data-provider="${provider.id}">
-    <header class="key-block-head"><h4>${esc(provider.name)}</h4><span class="key-state"></span></header>
-    <p class="settings-note">${hint}</p>
-    ${fields}
-    <div class="key-actions">
-      <button type="button" class="button primary sm" data-key-action="save">${t('settings.keys.save')}</button>
-      <button type="button" class="button secondary sm" data-key-action="test">${t('settings.keys.test')}</button>
-      <button type="button" class="button ghost sm" data-key-action="clear">${t('settings.keys.clear')}</button>
-    </div>
-    <p class="key-result" role="status" aria-live="polite"></p>
-  </section>`;
-}
-
-function bindKeyBlock(
-  block: HTMLElement,
-  provider: Provider | SpeechProvider,
-): void {
-  const inputs = [...block.querySelectorAll<HTMLInputElement>('.key-input')];
-  if (!inputs.length) return;
-  const state = block.querySelector<HTMLElement>('.key-state')!;
-  const result = block.querySelector<HTMLElement>('.key-result')!;
-  const sync = (changed = true) => {
-    if (changed) document.dispatchEvent(new Event(KEYS_CHANGED));
-    const saved = provider.keyFields.every((f) => getKey(provider.id, f.id));
-    state.dataset.state = saved ? 'saved' : 'empty';
-    state.textContent = t(
-      saved ? 'settings.keys.saved' : 'settings.keys.notSet',
-    );
-    for (const input of inputs) {
-      const value = getKey(provider.id, input.dataset.field!);
-      input.placeholder = value
-        ? maskKey(value)
-        : t('settings.keys.placeholder');
-    }
-  };
-  const save = () => {
-    let changed = false;
-    for (const input of inputs)
-      if (input.value.trim()) {
-        setKey(provider.id, input.dataset.field!, input.value);
-        input.value = '';
-        input.type = 'password';
-        changed = true;
-      }
-    for (const button of block.querySelectorAll<HTMLElement>('.key-show'))
-      button.setAttribute('aria-pressed', 'false');
-    sync();
-    return changed;
-  };
-  for (const button of block.querySelectorAll<HTMLButtonElement>('.key-show'))
-    button.onclick = () => {
-      const input = inputs.find(
-        (i) => i.dataset.field === button.dataset.show,
-      )!;
-      const show = input.type === 'password';
-      if (show && !input.value)
-        input.value = getKey(provider.id, input.dataset.field!);
-      input.type = show ? 'text' : 'password';
-      button.setAttribute('aria-pressed', String(show));
-      button.textContent = t(
-        show ? 'settings.keys.hide' : 'settings.keys.show',
-      );
-    };
-  for (const input of inputs)
-    input.onkeydown = (event) => {
-      if (event.key === 'Enter') {
-        event.preventDefault();
-        if (save()) result.textContent = t('settings.keys.savedNote');
-      }
-    };
-  block.querySelector<HTMLButtonElement>('[data-key-action="save"]')!.onclick =
-    () => {
-      result.dataset.outcome = '';
-      result.textContent = save()
-        ? t('settings.keys.savedNote')
-        : t('settings.keys.typeFirst');
-    };
-  block.querySelector<HTMLButtonElement>('[data-key-action="clear"]')!.onclick =
-    () => {
-      for (const field of provider.keyFields) clearKey(provider.id, field.id);
-      for (const input of inputs) input.value = '';
-      result.dataset.outcome = '';
-      result.textContent = t('settings.keys.cleared');
-      sync();
-    };
-  const testButton = block.querySelector<HTMLButtonElement>(
-    '[data-key-action="test"]',
-  )!;
-  testButton.onclick = async () => {
-    save();
-    testButton.disabled = true;
-    result.dataset.outcome = 'busy';
-    result.textContent = t('settings.keys.testing');
-    try {
-      const started = performance.now();
-      const { outcome, retryAt, status } = await runTest(provider);
-      result.dataset.outcome = outcome;
-      result.textContent = testOutcomeText(outcome, retryAt, status);
-      // FIX1 F4: a failed test can be reported (never with the key).
-      if (!['ok', 'later', 'missing'].includes(outcome)) {
-        const error = lastKeyError.get(provider.id);
-        const took = performance.now() - started;
-        result.append(
-          ' ',
-          diagnosticsButton(() => ({
-            feature: 'Settings › Stock & API keys › Test',
-            providerId: provider.id,
-            step: 'key test',
-            ...(status ? { status } : {}),
-            timings: { test: took },
-            error,
-            extra: { outcome },
-          })),
-        );
-      }
-    } finally {
-      testButton.disabled = false;
-    }
-  };
-  sync(false);
-}
 
 function swatches(mode: AppearanceMode, list: readonly AccentPalette[]) {
   return `<div class="accent-group" data-accent-group="${mode}">
@@ -426,14 +192,8 @@ function bindModelSource(section: HTMLElement) {
 }
 
 /** Opens Settings, optionally on one tab (a "fix it" button elsewhere). */
-export function openSettings(
-  tab: SettingsTab = 'general',
-  /** FIX1 F3: opens the keys tab at this provider's key. */
-  provider?: string,
-): ModalHandle {
+export function openSettings(tab: SettingsTab = 'general'): ModalHandle {
   open?.close();
-  const stock = stockProviders();
-  const voices = voiceServices();
   let unsubscribe = () => {};
   const handle = openModal({
     titleText: t('settings.title'),
@@ -469,13 +229,6 @@ export function openSettings(
             <span class="accent-preview-chip">${t('settings.accent.previewChip')}</span>
           </div>
         </div>
-      </div>
-      <div class="settings-pane" role="tabpanel" id="settings-pane-keys" aria-labelledby="settings-tab-keys">
-        <p class="settings-note settings-lead">${t('settings.keys.lead')}</p>
-        <h3 class="settings-section">${t('settings.keys.stock')}</h3>
-        ${stock.map(keyBlock).join('')}
-        <h3 class="settings-section">${t('settings.keys.voice')}</h3>
-        ${voices.map(keyBlock).join('')}
       </div>
       <div class="settings-pane" role="tabpanel" id="settings-pane-offline" aria-labelledby="settings-tab-offline">
         <p class="settings-note settings-lead">${t('settings.offline.lead')}</p>
@@ -575,14 +328,6 @@ export function openSettings(
     };
   syncAccent();
 
-  // Keys.
-  for (const provider of [...stock, ...voices]) {
-    const block = root.querySelector<HTMLElement>(
-      `.key-block[data-provider="${provider.id}"]`,
-    );
-    if (block) bindKeyBlock(block, provider);
-  }
-
   // Offline engines.
   const engines = root.querySelector<HTMLElement>('.offline-engines')!;
   // A row is rebuilt only when its state or buttons change; progress
@@ -628,18 +373,5 @@ export function openSettings(
   root
     .querySelector<HTMLElement>(`[data-settings-tab="${tab}"]`)
     ?.focus({ preventScroll: true });
-  if (provider) {
-    const block = handle.root.querySelector<HTMLElement>(
-      `.key-block[data-provider="${CSS.escape(provider)}"]`,
-    );
-    block?.classList.add('key-block-focus');
-    // After the modal's own first-frame focus.
-    requestAnimationFrame(() =>
-      requestAnimationFrame(() => {
-        block?.scrollIntoView({ block: 'center' });
-        block?.querySelector<HTMLInputElement>('.key-input')?.focus();
-      }),
-    );
-  }
   return handle;
 }

@@ -382,7 +382,7 @@ import {
   stockQuality,
   type StockDeps,
 } from './stock-panel';
-import { hasKeys, importStockItem } from '../providers';
+import { importStockItem } from '../providers';
 import { stockProviders } from './services';
 import {
   t,
@@ -3300,7 +3300,6 @@ export function mountEditorShell(
         )
           engine.load(project);
       },
-      openKeys: () => openSettings('keys'),
       report: reportError,
     });
   };
@@ -3413,7 +3412,7 @@ export function mountEditorShell(
       stock: stockProviders().map((provider) => ({
         id: provider.id,
         name: provider.name,
-        hasKey: hasKeys(provider),
+        hasKey: true,
       })),
       blocks: blocks.map((block) => ({ id: block.id, label: block.name })),
       animate: {
@@ -6080,7 +6079,6 @@ export function mountEditorShell(
         });
       }
     },
-    openKeys: () => openSettings('keys'),
     report: reportError,
   };
   const libraryBrowsers = mountLibraryPanels(

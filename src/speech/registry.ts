@@ -2,16 +2,13 @@ import {
   createProviderRegistry,
   registry as sharedRegistry,
 } from '../providers/registry';
-import { keyStore, type KeyStore } from '../providers/keys';
 import { ProviderError } from '../providers/errors';
-import { createSarvam } from './sarvam';
-import { createGoogleCloudTts } from './google-cloud-tts';
-import { createElevenLabs } from './elevenlabs';
-import { createMiniMax } from './minimax';
-import { createDeepgram } from './deepgram';
 import { LOCAL_MODELS } from './models';
 import { SpeechError, type TtsProvider, type SttProvider } from './types';
-import type { PaidDependencies } from './http';
+/** Voices the host (Studio server) provides; keys stay on the server. */
+export interface SpeechDependencies {
+  hostVoices?: readonly TtsProvider[];
+}
 export type SpeechProvider = TtsProvider | SttProvider;
 /** FINAL2 U11: local models whose files are stored and checked. */
 const readyModels = new Set<string>();
@@ -29,7 +26,6 @@ export function setLocalTranscriber(
 }
 export type SpeechStatus =
   | { id: string; state: 'ready' }
-  | { id: string; state: 'needs-key' }
   | { id: string; state: 'needs-download'; sizeBytes: number }
   | { id: string; state: 'unavailable'; reason: string };
 export type VoiceListResult =
@@ -53,10 +49,10 @@ export async function listSpeechVoices(
   };
 }
 export function createSpeechRegistry(
-  deps: PaidDependencies = {},
+  deps: SpeechDependencies = {},
   catalog: ReturnType<typeof createProviderRegistry> = createProviderRegistry(),
 ) {
-  const keys: KeyStore = deps.keys ?? keyStore;
+  const hostIds = new Set((deps.hostVoices ?? []).map((p) => p.id));
   const tts: TtsProvider = {
     id: 'local-tts',
     name: 'Local English TTS (unavailable)',
@@ -87,15 +83,7 @@ export function createSpeechRegistry(
       return runner(request);
     },
   };
-  const entries: SpeechProvider[] = [
-    createSarvam(deps),
-    createGoogleCloudTts(deps),
-    createElevenLabs(deps),
-    createMiniMax(deps),
-    createDeepgram(deps),
-    tts,
-    stt,
-  ];
+  const entries: SpeechProvider[] = [...(deps.hostVoices ?? []), tts, stt];
   for (const p of entries)
     catalog.register({
       ...p,
@@ -132,12 +120,16 @@ export function createSpeechRegistry(
               : (local.approxBytes ?? 0),
           };
         }
-        return { id: p.id, state: keys.hasKeys(p) ? 'ready' : 'needs-key' };
+        return {
+          id: p.id,
+          state: hostIds.has(p.id) ? 'ready' : 'unavailable',
+          ...(hostIds.has(p.id) ? {} : { reason: 'Not provided' }),
+        } as SpeechStatus;
       }),
   };
 }
 /** Explicit startup call, avoiding registration as an import side effect. Call once. */
-export const registerSpeechProviders = (deps: PaidDependencies = {}) =>
+export const registerSpeechProviders = (deps: SpeechDependencies = {}) =>
   createSpeechRegistry(deps, sharedRegistry);
 export function getSpeechStatus(
   registry: ReturnType<typeof createSpeechRegistry>,

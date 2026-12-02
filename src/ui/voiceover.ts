@@ -23,13 +23,13 @@ import {
   type Voice,
 } from '../speech';
 import { formatBytes } from './local-engines';
-import { KEYS_CHANGED, speechRegistry, voiceServices } from './services';
+import { speechRegistry, voiceServices } from './services';
 import { openSettings } from './settings-dialog';
 import { flag } from './feature-flags';
 import { diagnosticsButton } from './diagnostics';
 
 /** FIX1 F3: the cloud engines, in the order the empty state offers them. */
-const CLOUD_ENGINES = ['sarvam', 'google-cloud-tts', 'elevenlabs', 'minimax'];
+const CLOUD_ENGINES = ['studio-voice'];
 /** The longest text one Save makes. */
 export const MAX_SPEECH_TEXT = 5000;
 
@@ -47,7 +47,7 @@ export interface VoiceoverHooks {
   report(error: unknown): void;
 }
 
-type EngineState = 'ready' | 'needs-key' | 'needs-download' | 'unavailable';
+type EngineState = 'ready' | 'needs-download' | 'unavailable';
 interface Engine {
   id: string;
   label: string;
@@ -58,7 +58,7 @@ interface Engine {
 }
 
 /** Paid engines that speak Hindi (the hint names them). */
-const HINDI_ENGINES = ['sarvam', 'google-cloud-tts', 'elevenlabs'];
+const HINDI_ENGINES = ['studio-voice'];
 const LANGUAGES = [
   { code: 'en-US', key: 'voiceover.lang.en' },
   { code: 'hi-IN', key: 'voiceover.lang.hi' },
@@ -496,19 +496,7 @@ export function mountVoiceover(hooks: VoiceoverHooks) {
       const hint = document.createElement('p');
       hint.className = 'voiceover-note';
       hint.textContent = t('voiceover.emptyHint');
-      const buttons = document.createElement('div');
-      buttons.className = 'voiceover-empty-actions';
-      for (const engine of engines().filter((item) => item.provider)) {
-        const open = button(
-          `vo-key-${engine.id}`,
-          t('voiceover.addKeyFor', { provider: engine.label }),
-        );
-        open.className = 'button sm';
-        open.dataset.provider = engine.id;
-        open.onclick = () => openSettings('keys', engine.id);
-        buttons.append(open);
-      }
-      empty.append(words, hint, buttons);
+      empty.append(words, hint);
       root.replaceChildren(title, empty);
       return;
     }
@@ -554,24 +542,16 @@ export function mountVoiceover(hooks: VoiceoverHooks) {
         ? engine.provider
           ? t('voiceover.state.ready')
           : t('voiceover.state.previewOnly')
-        : engine.state === 'needs-key'
-          ? t('voiceover.state.needsKey')
-          : engine.state === 'needs-download'
-            ? t('voiceover.state.needsDownload', {
-                size: formatBytes(engine.sizeBytes ?? 0),
-              })
-            : t('voiceover.state.unavailable');
+        : engine.state === 'needs-download'
+          ? t('voiceover.state.needsDownload', {
+              size: formatBytes(engine.sizeBytes ?? 0),
+            })
+          : t('voiceover.state.unavailable');
     status.append(statusText);
-    if (engine.state !== 'ready') {
-      const fix = button(
-        'vo-fix',
-        engine.state === 'needs-key'
-          ? t('voiceover.fix.key')
-          : t('voiceover.fix.offline'),
-      );
+    if (engine.state === 'needs-download') {
+      const fix = button('vo-fix', t('voiceover.fix.offline'));
       fix.className = 'button sm';
-      fix.onclick = () =>
-        openSettings(engine.state === 'needs-key' ? 'keys' : 'offline');
+      fix.onclick = () => openSettings('offline');
       status.append(fix);
     }
     nodes.push(status);
@@ -585,10 +565,7 @@ export function mountVoiceover(hooks: VoiceoverHooks) {
         hint.className = 'voiceover-hint';
         const words = document.createElement('span');
         words.textContent = t('voiceover.hindiHint');
-        const fix = button('vo-hindi-key', t('voiceover.fix.key'));
-        fix.className = 'button sm';
-        fix.onclick = () => openSettings('keys');
-        hint.append(words, fix);
+        hint.append(words);
         nodes.push(hint);
       }
     }
@@ -691,18 +668,11 @@ export function mountVoiceover(hooks: VoiceoverHooks) {
     syncButtons();
   };
 
-  /** A key was saved or cleared: statuses and voices are read again. */
-  const refresh = () => {
-    if (current().state !== 'ready' || !current().provider) pickDefault();
-    void loadVoices();
-  };
-  document.addEventListener(KEYS_CHANGED, refresh);
   pickDefault();
   void loadVoices();
   return {
     element: root,
     dispose() {
-      document.removeEventListener(KEYS_CHANGED, refresh);
       stopPreview();
       busy?.abort();
     },

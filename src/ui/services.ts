@@ -1,15 +1,8 @@
 // FINAL2 U1: one place that registers the optional engines the UI uses
 // (stock providers and speech engines), once, on first use. Nothing makes a
 // request here; adapters only call out when the user searches or tests.
-import {
-  registry,
-  createPixabay,
-  createPexels,
-  createIconify,
-  createFreesound,
-  type Provider,
-  type StockKind,
-} from '../providers';
+import { type Provider, type StockKind } from '../providers';
+import { hostVoices } from './host-voice';
 import {
   registerSpeechProviders,
   setLocalModelReady,
@@ -31,14 +24,7 @@ let speech: ReturnType<typeof registerSpeechProviders> | undefined;
 
 function ensure() {
   if (speech) return speech;
-  for (const make of [
-    createPixabay,
-    createPexels,
-    createIconify,
-    createFreesound,
-  ])
-    registry.register(make());
-  speech = registerSpeechProviders();
+  speech = registerSpeechProviders({ hostVoices: hostVoices() });
   wireWhisper();
   return speech;
 }
@@ -114,56 +100,39 @@ function wireWhisper() {
     .catch(() => {});
 }
 
-/** Stock providers in the order Settings lists them. */
-export const STOCK_ORDER = ['pixabay', 'pexels', 'freesound', 'iconify'];
-/** Voice services in the order Settings lists them. */
-export const VOICE_ORDER = [
-  'sarvam',
-  'google-cloud-tts',
-  'elevenlabs',
-  'minimax',
-  'deepgram',
-];
-
 /**
  * ROUND-C1: the Platform Config's provider registry (loaded lazily by
  * registry-providers.ts): REST providers the owner added, and the built-ins
  * the owner switched off.
  */
 let registryExtra: Provider[] = [];
-let builtinsOff = new Set<string>();
 export function setRegistryProviders(
   extra: Provider[],
   off: readonly string[],
 ) {
   registryExtra = extra;
-  builtinsOff = new Set(off);
+  void off;
 }
+/** Stock comes only from providers the owner set up in Admin (server side). */
 export function stockProviders(): Provider[] {
-  ensure();
-  return [
-    ...STOCK_ORDER.filter((id) => !builtinsOff.has(id))
-      .map((id) => registry.get(id))
-      .filter((p): p is Provider => Boolean(p)),
-    ...registryExtra,
-  ];
+  return [...registryExtra];
 }
 export function stockProvidersFor(kind: StockKind): Provider[] {
   return stockProviders().filter((p) => p.kinds.includes(kind));
 }
 export function stockProvider(id: string): Provider | undefined {
-  ensure();
-  return registry.get(id) ?? registryExtra.find((p) => p.id === id);
+  return registryExtra.find((p) => p.id === id);
 }
 export function speechRegistry() {
   return ensure();
 }
+/** Cloud voices the host provides (no user keys). */
 export function voiceServices(): SpeechProvider[] {
   const all = ensure().list();
-  return VOICE_ORDER.map((id) => all.find((p) => p.id === id)).filter(
-    (p): p is SpeechProvider => Boolean(p),
+  return all.filter(
+    (p) =>
+      p.kind === 'speech-tts' &&
+      p.requiresKey === false &&
+      p.id !== 'local-tts',
   );
 }
-
-/** Fired on document when a provider key is saved or cleared. */
-export const KEYS_CHANGED = 'aive-keys-changed';

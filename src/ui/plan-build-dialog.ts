@@ -6,7 +6,6 @@
 import { t } from '../i18n';
 import type { Asset } from '../core';
 import {
-  hasKeys,
   importStockItem,
   type LicenseMeta,
   type StockItem,
@@ -120,7 +119,7 @@ export function planServices(
       // Narration and other audio files come from the project's own media.
       if (type === 'audio') throw new Error(t('plan.audioOwnMedia'));
       const kind = STOCK_KIND[type]!;
-      const provider = stockProvidersFor(kind).find(hasKeys);
+      const provider = stockProvidersFor(kind)[0];
       if (!provider)
         throw new Error(t('plan.noStockKey', { kind: t(`plan.kind.${type}`) }));
       const found = await provider
