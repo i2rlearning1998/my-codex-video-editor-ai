@@ -1825,4 +1825,8 @@ Rows P3E-* are Part 1 (`codex/p3-engine`, server and engines), P3W-* are Part 2 
 | SM1-042 | P0 | W10 | Verified | A new kit joins with one call and shows in the block list and to listeners |
 | SM1-050 | P0 | W10 | Verified | No editor file imports a wrapper folder; the boundary baseline is empty and the check runs inside npm run check |
 | SM1-060 | P0 | W10 | Verified | The owner's Circumference plans v8 and v9 validate and build 89 layers each with stubbed media and voice; the real-Chrome import is not verified here |
+| SM2-040 | P0 | W10 | Verified | The library service for the Core refuses to start without a secret of 24+ characters and compares secrets exactly |
+| SM2-041 | P0 | W10 | Verified | The library service answers only a correct bearer secret on POST /rpc, only listed methods (no key rotation, no unknown names) |
+| SM2-042 | P0 | W10 | Verified | Through the service the Core lists the seeded catalog, a signed manifest exists, an item can be hidden, and only the public key is returned |
+| SM2-043 | P0 | W10 | Verified | The service rejects an empty or malformed upload and a bad rollback number with a clear error |
 
