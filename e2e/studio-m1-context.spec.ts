@@ -31,7 +31,8 @@ test('[SM1-025] with no host context there is no Show all switch', async ({
 }) => {
   await page.goto('/');
   await showCategory(page, 'Elements');
+  // The switch is built into the panel but stays hidden without a host context.
   await expect(
     page.locator('#library-elements [data-action="library-show-all"]'),
-  ).toHaveCount(0);
+  ).toBeHidden();
 });
