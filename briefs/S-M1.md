@@ -34,3 +34,9 @@ Do not change schema or frozen contracts. Do not delete a wrapper feature that t
 - Every library in the editor's left panel comes from `LibrarySource` (admin-published). Built-in pack stays tiny. Library queries take a context `{category, type}`; the template being edited supplies it.
 - Provider adapters (`providers/*`, `speech/elevenlabs|minimax|deepgram|google-cloud-tts|sarvam|http|registry`) are server-side; they leave the editor.
 - One search entry point: `LibrarySource.search(query, context)`.
+
+## 7. Progress
+
+- Step 1 done: boundary script + baseline (88 imports; 85 unique after keyed speech files were classified wrapper).
+- Step 2 done: `src/host-api/` with the three doors (EditorHost, LibrarySource, ToolClient), a standalone default, `setHostApi`; `tests/host-api.test.ts` (2 pass), `tsc` clean. Nothing in the editor uses the doors yet (no behaviour change).
+- Next (step 3): route `ui/stock-panel.ts` and the 15 `ui -> library-client` imports through `LibrarySource`, then remove the "Stock & API keys" tab.

@@ -36,6 +36,16 @@ export const WRAPPER_FILES = [
   'usage-report.ts',
   'auth-gate.ts',
   'handoff-store.ts',
+  // Owner rule 2026-12-02: users never enter API keys. Keyed voice providers
+  // move server-side (ToolClient). Local, key-free speech (whisper, captions,
+  // model cache, pcm) stays in the editor.
+  'speech/elevenlabs.ts',
+  'speech/minimax.ts',
+  'speech/deepgram.ts',
+  'speech/google-cloud-tts.ts',
+  'speech/sarvam.ts',
+  'speech/http.ts',
+  'speech/registry.ts',
 ];
 
 const walk = (dir, out = []) => {
@@ -52,6 +62,7 @@ const topOf = (abs) => {
 };
 const isWrapper = (abs) => {
   const rel = path.relative(SRC, abs).split(path.sep);
+  if (WRAPPER_FILES.includes(rel.join('/'))) return true;
   return rel.length > 1
     ? WRAPPER_DIRS.includes(rel[0])
     : WRAPPER_FILES.includes(rel[0]);
