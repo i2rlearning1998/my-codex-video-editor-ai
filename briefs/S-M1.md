@@ -27,3 +27,10 @@ Undecided (editor files that mostly talk to wrapper): `wiring/` (gateway+directo
 ## 5. Stop rules
 
 Do not change schema or frozen contracts. Do not delete a wrapper feature that the old product still ships without the owner's confirmation. Each step ends with `npm run verify` green.
+
+## 6. Owner rules added 2026-12-02 09:07 (override section 3)
+
+- No user API key anywhere. Remove "Stock & API keys" from `src/ui/settings-dialog.ts` and the browser key store (`src/providers/keys.ts`, `keyStore` in `src/speech/`). Stock and voice calls go through the ToolClient to the server (owner's keys). Offline captions/voice models (`speech/model-cache.ts`, `models.ts`, `pcm.ts`, `captions.ts`) need no key and stay local.
+- Every library in the editor's left panel comes from `LibrarySource` (admin-published). Built-in pack stays tiny. Library queries take a context `{category, type}`; the template being edited supplies it.
+- Provider adapters (`providers/*`, `speech/elevenlabs|minimax|deepgram|google-cloud-tts|sarvam|http|registry`) are server-side; they leave the editor.
+- One search entry point: `LibrarySource.search(query, context)`.
