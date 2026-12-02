@@ -70,9 +70,8 @@ test('[FX1-012] the left Audio category is libraries only (Sound effects, Music,
   ]);
   await expect(left.locator('.sound-tile').first()).toBeVisible();
   await left.locator('[data-audio-tab="music"]').click();
-  await expect(left.locator('.stock-message[data-state="key"]')).toContainText(
-    'Freesound',
-  );
+  // No keyed stock: music comes from the owner's providers, never a key card.
+  await expect(left.locator('.stock-message[data-state="key"]')).toHaveCount(0);
   await left.locator('[data-audio-tab="mine"]').click();
   await expect(left.locator('.audio-mine-item')).toHaveCount(1);
   const lanes = (await hook(page)).project.compositions[0]!.tracks.length;

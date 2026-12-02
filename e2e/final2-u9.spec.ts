@@ -46,7 +46,7 @@ test.beforeEach(async ({ page }) => {
     .toBe(true);
 });
 
-test('[F2-060] Transcribe from the clip menu: engines show their status (Deepgram needs a key) and the transcript can be copied', async ({
+test('[F2-060] Transcribe from the clip menu: engines show their status (no keyed engine is listed) and the transcript can be copied', async ({
   page,
 }) => {
   const tone = await addSound(page);
@@ -54,17 +54,10 @@ test('[F2-060] Transcribe from the clip menu: engines show their status (Deepgra
   await menuEntry(page, 'clip-transcribe').click();
   const dialog = page.locator('#transcribe-dialog');
   await expect(dialog).toBeVisible();
-  // Failure state: Deepgram has no key, so it says so and offers Add key.
-  const deepgram = dialog.locator('.caption-engine[data-engine="deepgram"]');
-  await expect(deepgram).toHaveAttribute('data-ready', 'false');
-  await expect(deepgram).toContainText('Not available yet');
-  await deepgram.locator('.caption-engine-pick').click();
+  // No keyed engine is listed (owner rule 2026-12-02): nothing to add a key to.
   await expect(
-    dialog.locator('[data-action="transcribe-start"]'),
-  ).toBeDisabled();
-  await expect(dialog.locator('.caption-message')).toContainText(
-    'Pick an engine that is ready',
-  );
+    dialog.locator('.caption-engine[data-engine="deepgram"]'),
+  ).toHaveCount(0);
   // Whisper shows the offline engine's status.
   await expect(
     dialog.locator('.caption-engine[data-engine="local-whisper"]'),

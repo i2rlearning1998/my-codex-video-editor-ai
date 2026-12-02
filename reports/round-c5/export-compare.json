@@ -1,5 +1,5 @@
 {
-  "measuredAt": "2026-11-16T13:57:13.826Z",
+  "measuredAt": "2026-12-02T06:49:46.993Z",
   "browser": "Playwright Chromium (Linux sandbox)",
   "size": "180 x 320 (both files scaled to it before comparing)",
   "rule": "pass: mean < 1.5 of 255 per channel and no frame with more than 0.5% of pixels differing by more than 8",

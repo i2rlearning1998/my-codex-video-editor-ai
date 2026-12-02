@@ -42,3 +42,12 @@ Do not change schema or frozen contracts. Do not delete a wrapper feature that t
 - Next (step 3): route `ui/stock-panel.ts` and the 15 `ui -> library-client` imports through `LibrarySource`, then remove the "Stock & API keys" tab.
 - Health check on `studio-m1` (after step 2): format ok, typecheck ok, unit tests 1780 pass, 2 fail in `tests/blocks/worker.test.ts` (real Web Worker). The same 2 fail on the original branch `c5` in this sandbox, so they are not caused by this work. Build and e2e (`npm run verify`) were NOT re-run yet.
 - Finding: the editor already hides keys from normal users (Settings keys tab only in e2e / `aive.developer=1`), and `ui/registry-providers.ts` already runs gateway searches server-side. Step 3 therefore = delete the keys tab and keyed providers, point stock at the ToolClient door, and rewrite e2e `final2-u2-stock` (F2-003/F2-004), `final2-u1-settings`, `p4-cloud`, `fix9-captions` that depend on keys.
+
+## 8. Step 3 (no user API keys) — what was done
+
+- Removed from the editor: Settings "keys" tab and all key fields/tests, the browser key store, the Pexels / Pixabay / Freesound / Iconify adapters and the ElevenLabs / MiniMax / Deepgram / Google TTS / Sarvam adapters. Old code stays in git tag `pre-key-removal` for the Core server (M2).
+- Stock now comes only from the owner's providers (Platform Config, run on the server). Cloud voice comes from the host through `ToolClient` (`voice.list`, `voice.speak`) in `src/ui/host-voice.ts`; standalone builds offer no cloud voice.
+- Offline captions (whisper) and its model settings are unchanged (no key needed).
+- Tests: unit +3 (host voice), old key/adapter unit tests removed; e2e: new `studio-m1-stock.spec.ts` (SM1-001..004), rewritten FX1-008/009 (host voice), F2-001, F2-010/011, RDC1-008; removed final2-u2-stock, fix1-stock, stock-filters and FN3-001/002 (they tested typed keys or direct provider endpoints).
+- NOT covered any more in the editor (to be rebuilt as Core-side tests in M2): Pexels/Pixabay rendition rules, Iconify icon recolour from SVG, sticker set mix, provider category/colour filters.
+- Boundary: `providers` folder (generic stock import, types, cache, net) is now editor-side; count 65.
