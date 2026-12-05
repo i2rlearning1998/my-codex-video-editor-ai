@@ -7,8 +7,8 @@
 import { t } from '../i18n';
 import { core } from './core-cloud';
 import {
-  directorFace,
-  type DirectorFace,
+  directorStage,
+  type DirectorStage,
   type DirectorKind,
 } from './director-face';
 
@@ -87,8 +87,8 @@ export function mountBuildLock(o: {
     lanes: HTMLElement;
     room: HTMLButtonElement;
     stop: HTMLButtonElement;
-    face: DirectorFace;
-  } = {} as never;
+    stage: DirectorStage | null;
+  } = { stage: null } as never;
 
   const make = (): HTMLElement => {
     const el = document.createElement('section');
@@ -133,10 +133,7 @@ export function mountBuildLock(o: {
     parts.stop.textContent = t('studio.lock.stop');
     parts.stop.addEventListener('click', () => lock.stop());
     row.append(parts.room, parts.stop);
-    // The Director: the same character as in the chat; its props show what is being made right now.
-    parts.face = directorFace({ size: 0, mood: 'working' });
     card.append(
-      parts.face,
       kicker,
       parts.title,
       parts.now,
@@ -153,9 +150,9 @@ export function mountBuildLock(o: {
     parts.title.textContent = b.title;
     // One line per thing that is happening right now (parallel clips each get their own line).
     // Only when the words change (not at every look at the job), so the line fades in once instead of flickering.
+    // The Director runs around on the veil and acts out the step that is running (clip: clapperboard, voice: mic ...).
     const first = b.steps[0]?.id;
-    parts.face.set(
-      'working',
+    parts.stage?.setKind(
       (
         ['clip', 'voice', 'music', 'cover', 'edit', 'join'] as string[]
       ).includes(first ?? '')
@@ -199,6 +196,12 @@ export function mountBuildLock(o: {
     if (!box) {
       box = make();
       o.app.append(box);
+      const glow = box.querySelector<HTMLElement>('.studio-lock-glow');
+      const card = box.querySelector<HTMLElement>('.studio-lock-card');
+      parts.stage = directorStage(box, {
+        after: glow ?? undefined,
+        avoid: () => card?.getBoundingClientRect() ?? null,
+      });
       o.shell.inert = true;
       o.shell.setAttribute('aria-busy', 'true');
     }
@@ -207,6 +210,8 @@ export function mountBuildLock(o: {
   };
   const hide = () => {
     if (!box) return;
+    parts.stage?.stop();
+    parts.stage = null;
     box.remove();
     box = null;
     current = null;
