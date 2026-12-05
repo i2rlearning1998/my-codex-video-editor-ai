@@ -61,10 +61,15 @@ export async function startStudioMode(params: StudioParams): Promise<boolean> {
     meta = (await (
       await core('GET', `/v1/studio/videos/${id}`)
     ).json()) as StudioVideoMeta;
-    const r = await core('GET', `/v1/studio/videos/${id}/doc`);
+    const r = await core(
+      'GET',
+      params.snapshot
+        ? `/v1/studio/videos/${id}/snapshots/${encodeURIComponent(params.snapshot)}/doc`
+        : `/v1/studio/videos/${id}/doc`,
+    );
     if (r.status !== 204) doc = await r.text();
     // The Home box's first message goes to the Agent room once (the Core hands it over only one time).
-    if (params.view === 'agent' && meta.has_first_message) {
+    if (params.view === 'agent' && !params.preview && meta.has_first_message) {
       const m = (await (
         await core('POST', `/v1/studio/videos/${id}/first-message`, {
           body: '{}',

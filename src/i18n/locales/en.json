@@ -2918,5 +2918,9 @@
   "studio.agent.looking": "Looking at the finished video",
   "studio.lock.stop": "Stop",
   "studio.lock.openRoom": "Open Agent room",
-  "studio.saved": "Saved to Studio."
+  "studio.saved": "Saved to Studio.",
+  "studio.canvasAdd": "Add to chat",
+  "studio.canvasAddTitle": "Add this version of the video to the chat's Canvas, next to the earlier ones",
+  "studio.canvasAdded": "Added to the chat's Canvas.",
+  "studio.canvasFailed": "Could not add it to the chat."
 }

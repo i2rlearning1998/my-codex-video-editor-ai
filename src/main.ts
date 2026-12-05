@@ -1,4 +1,5 @@
 import { takeHandoffFiles } from './handoff-store';
+import { firstContentTime } from './render/first-content';
 import { setHostApi } from './host-api';
 import { standaloneWrapperHost } from './wiring/host-install';
 import { readExpected, showMissingAssets } from './ui/missing-assets';
@@ -40,7 +41,7 @@ import {
 import { createProjectFromSettings } from './project/new-project';
 import { initTheme } from './ui/theme';
 import { getStudioSession, studioUserKey } from './studio-mode/session';
-import { createCoreCloud } from './studio-mode/core-cloud';
+import { core, createCoreCloud } from './studio-mode/core-cloud';
 import { studioHostApi } from './studio-mode/host';
 import { StudioSaver } from './studio-mode/saver';
 import { writeLink } from './sync/cloud-links';
@@ -105,7 +106,9 @@ try {
     // Studio: this browser's own safety copy is kept per video; the Core's copy is what opens.
     autosaveKey(
       'ai-native-editor:project',
-      studio ? `${me}#${studio.params.videoId}` : me,
+      studio
+        ? `${me}#${studio.params.preview ? 'preview-' : ''}${studio.params.videoId}`
+        : me,
       legacy,
     ),
   );
@@ -455,7 +458,7 @@ window.addEventListener('beforeunload', beforeUnload);
 // APP-019: the same project in two tabs never overwrites silently.
 let tabGuard: TabGuard | undefined;
 let conflictOpen = false;
-if (typeof BroadcastChannel !== 'undefined') {
+if (typeof BroadcastChannel !== 'undefined' && !studio?.params.preview) {
   tabGuard = new TabGuard(
     new BroadcastChannel('aive-project-tabs'),
     () => engine.state.id,
@@ -528,76 +531,115 @@ if (studio) {
         if (!ok) shell.message(t('studio.templateMissing'));
       });
   }
-  // The editor's own cloud link: this video's cloud copy is this video (so "Save to cloud" never makes a second one).
-  writeLink(window.localStorage, meta.id, {
-    cloudId: meta.id,
-    revision: studio.rev,
-  });
-  const collect = () => ({
-    name: engine.state.metadata.name,
-    schemaVersion: engine.state.schemaVersion,
-    document: serializeProject(engine.state),
-  });
-  studioSaver = new StudioSaver({
-    cloud: coreCloud!,
-    videoId: meta.id,
-    revision: studio.rev,
-    collect,
-    status: (state, text) =>
-      shell.setSaveStatus(state, state === 'saved' ? t('studio.saved') : text),
-    message: (text) => shell.message(text),
-    onConflict: () =>
-      confirmDialog(t('studio.conflictBody'), {
-        titleText: t('studio.conflictTitle'),
-        confirmLabel: t('studio.keepMine'),
-        cancelLabel: t('studio.useTheirs'),
-      }).then((keep) => {
-        if (keep) return 'mine' as const;
-        // Leave without saving this tab's copy; the newer version loads fresh.
-        window.removeEventListener('pagehide', flush);
-        window.removeEventListener('beforeunload', beforeUnload);
-        location.reload();
-        return 'theirs' as const;
-      }),
-  });
-  // What the Core already holds is not sent again.
-  if (studio.doc && !studioNote) {
-    studioSaver.markSaved(studio.doc, studio.rev);
+  if (studio.params.preview) {
+    // M8-Canvas: the chat's Canvas shows the video here: the stage, play and Export. No saving, no lock, no room, no edits.
+    document.documentElement.classList.add('studio-preview');
     shell.setSaveStatus('saved', t('studio.saved'));
+    shell.session.setLayout('editor');
+    // The stage opens on the first moment with content, not the black frame of a fade-in at 0:00.
+    try {
+      shell.session.setCurrentTime(
+        firstContentTime(shell.session.source.composition as never),
+      );
+    } catch {
+      /* the stage stays at the start */
+    }
+  } else {
+    // The editor's own cloud link: this video's cloud copy is this video (so "Save to cloud" never makes a second one).
+    writeLink(window.localStorage, meta.id, {
+      cloudId: meta.id,
+      revision: studio.rev,
+    });
+    const collect = () => ({
+      name: engine.state.metadata.name,
+      schemaVersion: engine.state.schemaVersion,
+      document: serializeProject(engine.state),
+    });
+    studioSaver = new StudioSaver({
+      cloud: coreCloud!,
+      videoId: meta.id,
+      revision: studio.rev,
+      collect,
+      status: (state, text) =>
+        shell.setSaveStatus(
+          state,
+          state === 'saved' ? t('studio.saved') : text,
+        ),
+      message: (text) => shell.message(text),
+      onConflict: () =>
+        confirmDialog(t('studio.conflictBody'), {
+          titleText: t('studio.conflictTitle'),
+          confirmLabel: t('studio.keepMine'),
+          cancelLabel: t('studio.useTheirs'),
+        }).then((keep) => {
+          if (keep) return 'mine' as const;
+          // Leave without saving this tab's copy; the newer version loads fresh.
+          window.removeEventListener('pagehide', flush);
+          window.removeEventListener('beforeunload', beforeUnload);
+          location.reload();
+          return 'theirs' as const;
+        }),
+    });
+    // What the Core already holds is not sent again.
+    if (studio.doc && !studioNote) {
+      studioSaver.markSaved(studio.doc, studio.rev);
+      shell.setSaveStatus('saved', t('studio.saved'));
+    }
+    engine.on('state:changed', () => studioSaver?.schedule());
+    // A video that was never saved gets its first Core copy now.
+    if (!studio.doc || studioNote) studioSaver.schedule();
+    mountStudioRoom({
+      app: document.querySelector<HTMLElement>('#app')!,
+      shell: document.querySelector<HTMLElement>('.editor-shell')!,
+      videoId: meta.id,
+      onClose: () => shell.session.setLayout('editor'),
+    });
+    const agentBuild = mountAgentBuild({
+      host: document.querySelector<HTMLElement>('#app')!,
+      hooks: shell.agentBuild,
+      words: {
+        importing: t('studio.agent.importing'),
+        media: t('studio.agent.media'),
+        done: t('studio.agent.done'),
+        looking: t('studio.agent.looking'),
+      },
+    });
+    mountBuildLock({
+      onAsk: (ask) => agentBuild.handle(ask),
+      app: document.querySelector<HTMLElement>('#app')!,
+      shell: document.querySelector<HTMLElement>('.editor-shell')!,
+      videoId: meta.id,
+      openRoom: () => shell.session.setLayout('ai'),
+      roomOpen: () => shell.session.layout === 'ai',
+    });
+    mountStudioChrome({
+      root: document.querySelector<HTMLElement>('#app')!,
+      meta,
+      view: studio.params.view,
+      openAgent: () => shell.session.setLayout('ai'),
+      message: (text) => shell.message(text),
+      addToChat: async () => {
+        try {
+          await studioSaver?.flush();
+          const r = await core(
+            'POST',
+            `/v1/studio/videos/${encodeURIComponent(meta.id)}/snapshots`,
+            {
+              body: JSON.stringify({
+                label: engine.state.metadata.name,
+                source: 'manual',
+                thumb: shell.coverThumb(360),
+              }),
+              headers: { 'Content-Type': 'application/json' },
+            },
+          );
+          return r.ok;
+        } catch {
+          return false;
+        }
+      },
+    });
   }
-  engine.on('state:changed', () => studioSaver?.schedule());
-  // A video that was never saved gets its first Core copy now.
-  if (!studio.doc || studioNote) studioSaver.schedule();
-  mountStudioRoom({
-    app: document.querySelector<HTMLElement>('#app')!,
-    shell: document.querySelector<HTMLElement>('.editor-shell')!,
-    videoId: meta.id,
-    onClose: () => shell.session.setLayout('editor'),
-  });
-  const agentBuild = mountAgentBuild({
-    host: document.querySelector<HTMLElement>('#app')!,
-    hooks: shell.agentBuild,
-    words: {
-      importing: t('studio.agent.importing'),
-      media: t('studio.agent.media'),
-      done: t('studio.agent.done'),
-      looking: t('studio.agent.looking'),
-    },
-  });
-  mountBuildLock({
-    onAsk: (ask) => agentBuild.handle(ask),
-    app: document.querySelector<HTMLElement>('#app')!,
-    shell: document.querySelector<HTMLElement>('.editor-shell')!,
-    videoId: meta.id,
-    openRoom: () => shell.session.setLayout('ai'),
-    roomOpen: () => shell.session.layout === 'ai',
-  });
-  mountStudioChrome({
-    root: document.querySelector<HTMLElement>('#app')!,
-    meta,
-    view: studio.params.view,
-    openAgent: () => shell.session.setLayout('ai'),
-  });
 }
 // P2-R1: the user panel opens the editor on a project, a new blank project,
 // or a plan Director approved (built by the AI importer's own Build video).

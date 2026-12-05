@@ -2918,5 +2918,9 @@
   "studio.agent.looking": "Bana hua video dekh raha hoon",
   "studio.lock.stop": "Stop",
   "studio.lock.openRoom": "Agent room kholo",
-  "studio.saved": "Studio mein save ho gaya."
+  "studio.saved": "Studio mein save ho gaya.",
+  "studio.canvasAdd": "Chat mein jodo",
+  "studio.canvasAddTitle": "Is version ko chat ke Canvas mein purane versions ke baaju mein jodo",
+  "studio.canvasAdded": "Chat ke Canvas mein jud gaya.",
+  "studio.canvasFailed": "Chat mein nahi jud paya."
 }
