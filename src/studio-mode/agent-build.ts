@@ -19,7 +19,7 @@ export interface AgentBuildHooks {
   /** Draws the open project at these times (seconds); null: the start, the middle of every scene and the end. */
   frames(
     times: number[] | null,
-  ): Promise<{ t: number; data: string; boxes?: number[][] }[]>;
+  ): Promise<{ t: number; data: string; role?: string; boxes?: number[][] }[]>;
 }
 
 interface PlanMedia {

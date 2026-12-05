@@ -9099,7 +9099,12 @@ export function mountEditorShell(
     frames: async (times: number[] | null) => {
       const { renderFrames } = await import('./render-frames');
       const project = engine.state as unknown as Project;
-      const out: { t: number; data: string; boxes?: number[][] }[] = [];
+      const out: {
+        t: number;
+        data: string;
+        role: string;
+        boxes?: number[][];
+      }[] = [];
       let offset = 0;
       for (const scene of project.compositions) {
         const at = times
@@ -9115,9 +9120,16 @@ export function mountEditorShell(
             let text = '';
             for (let i = 0; i < frame.png.length; i += 0x8000)
               text += String.fromCharCode(...frame.png.subarray(i, i + 0x8000));
+            // The first and last frame of a scene are often a fade: only the middle one is judged "blank".
+            const local0 = frame.time;
+            const role =
+              !times && (local0 < 0.01 || local0 > scene.duration - 0.1)
+                ? 'edge'
+                : 'mid';
             out.push({
               t: Math.round((offset + frame.time) * 100) / 100,
               data: `data:image/png;base64,${btoa(text)}`,
+              role,
             });
           }
         }
