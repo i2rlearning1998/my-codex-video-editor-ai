@@ -6,6 +6,11 @@
 // stopped, paused or failed. Text only; nothing from the server is ever used as markup.
 import { t } from '../i18n';
 import { core } from './core-cloud';
+import {
+  directorFace,
+  type DirectorFace,
+  type DirectorKind,
+} from './director-face';
 
 interface Step {
   id: string;
@@ -82,6 +87,7 @@ export function mountBuildLock(o: {
     lanes: HTMLElement;
     room: HTMLButtonElement;
     stop: HTMLButtonElement;
+    face: DirectorFace;
   } = {} as never;
 
   const make = (): HTMLElement => {
@@ -127,7 +133,10 @@ export function mountBuildLock(o: {
     parts.stop.textContent = t('studio.lock.stop');
     parts.stop.addEventListener('click', () => lock.stop());
     row.append(parts.room, parts.stop);
+    // The Director: the same character as in the chat; its props show what is being made right now.
+    parts.face = directorFace({ size: 0, mood: 'working' });
     card.append(
+      parts.face,
       kicker,
       parts.title,
       parts.now,
@@ -144,6 +153,15 @@ export function mountBuildLock(o: {
     parts.title.textContent = b.title;
     // One line per thing that is happening right now (parallel clips each get their own line).
     // Only when the words change (not at every look at the job), so the line fades in once instead of flickering.
+    const first = b.steps[0]?.id;
+    parts.face.set(
+      'working',
+      (
+        ['clip', 'voice', 'music', 'cover', 'edit', 'join'] as string[]
+      ).includes(first ?? '')
+        ? (first as DirectorKind)
+        : 'dot',
+    );
     const lines = b.steps.slice(0, 4).map(stepText);
     const key = lines.join('\n');
     if (parts.now.dataset.key !== key) {
