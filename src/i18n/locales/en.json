@@ -2912,6 +2912,10 @@
   "studio.lock.lane.cover": "Cover",
   "studio.lock.lane.edit": "Editing",
   "studio.lock.lane.join": "Joining",
+  "studio.agent.importing": "The AI is building your video here",
+  "studio.agent.media": "Bringing in the pictures and the voice",
+  "studio.agent.done": "Built. Have a look.",
+  "studio.agent.looking": "Looking at the finished video",
   "studio.lock.stop": "Stop",
   "studio.lock.openRoom": "Open Agent room",
   "studio.saved": "Saved to Studio."

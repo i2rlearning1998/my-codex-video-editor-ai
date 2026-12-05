@@ -16,6 +16,8 @@ interface Step {
   id: string;
   n?: number;
   count?: number;
+  /** BF-2: the agent's own words for a build run's step. */
+  text?: string;
 }
 interface Lane {
   id: string;
@@ -24,7 +26,7 @@ interface Lane {
   count?: number;
 }
 interface Build {
-  kind: 'director' | 'team';
+  kind: 'director' | 'team' | 'run';
   job_id: string;
   title: string;
   status: string;
@@ -33,6 +35,17 @@ interface Build {
   steps: Step[];
   lanes: Lane[];
   seconds_in: number;
+  /** BF-2: a build run (the agent builds the whole video): the line the agent wrote itself, the Director's mood and the prop in his hand. */
+  text?: string;
+  mood?: string;
+  prop?: string;
+}
+/** BF-2: what the agent waits for from THIS open editor (import the plan, send pictures of the render). */
+export interface EditorAsk {
+  run_id: string;
+  for: 'import' | 'frames';
+  times?: number[] | null;
+  plan_version?: number;
 }
 
 const LANE_KEY: Record<string, string> = {
@@ -48,6 +61,8 @@ export function stepText(s: Step): string {
   switch (s.id) {
     case 'clip':
       return t('studio.lock.clip', { n: s.n ?? 1, count: s.count ?? 1 });
+    case 'run':
+      return s.text ?? '';
     case 'join':
       return t('studio.lock.join');
     case 'voice':
@@ -74,6 +89,8 @@ export function mountBuildLock(o: {
   videoId: string;
   openRoom: () => void;
   roomOpen: () => boolean;
+  /** BF-2: the agent asks this editor to do something (import the plan, send frames). Called at every look. */
+  onAsk?: (ask: EditorAsk | null) => void;
 }): BuildLock {
   let box: HTMLElement | null = null;
   let timer: ReturnType<typeof setTimeout> | undefined;
@@ -151,14 +168,24 @@ export function mountBuildLock(o: {
     // One line per thing that is happening right now (parallel clips each get their own line).
     // Only when the words change (not at every look at the job), so the line fades in once instead of flickering.
     // The Director runs around on the veil and acts out the step that is running (clip: clapperboard, voice: mic ...).
-    const first = b.steps[0]?.id;
+    const first = b.kind === 'run' ? b.prop : b.steps[0]?.id;
     parts.stage?.setKind(
       (
-        ['clip', 'voice', 'music', 'cover', 'edit', 'join'] as string[]
+        [
+          'clip',
+          'voice',
+          'music',
+          'cover',
+          'edit',
+          'join',
+          'plan',
+          'look',
+        ] as string[]
       ).includes(first ?? '')
         ? (first as DirectorKind)
         : 'dot',
     );
+    if (b.kind === 'run' && b.mood) parts.stage?.face.set(b.mood, b.prop);
     const lines = b.steps.slice(0, 4).map(stepText);
     const key = lines.join('\n');
     if (parts.now.dataset.key !== key) {
@@ -227,7 +254,13 @@ export function mountBuildLock(o: {
         'GET',
         `/v1/studio/videos/${encodeURIComponent(o.videoId)}/build`,
       );
-      const d = (await r.json()) as { building: boolean; build?: Build };
+      const d = (await r.json()) as {
+        building: boolean;
+        build?: Build;
+        ask?: EditorAsk;
+      };
+      o.onAsk?.(d.ask ?? null);
+      if (d.ask) next = 1200;
       if (d.building && d.build) {
         show(d.build);
         next = 1500;
@@ -255,7 +288,8 @@ export function mountBuildLock(o: {
       const b = current;
       if (!b) return;
       parts.stop.disabled = true;
-      const path = b.kind === 'team' ? 'team' : 'director';
+      const path =
+        b.kind === 'team' ? 'team' : b.kind === 'run' ? 'runs' : 'director';
       void core(
         'POST',
         `/v1/studio/agent/${path}/${encodeURIComponent(b.job_id)}/cancel`,

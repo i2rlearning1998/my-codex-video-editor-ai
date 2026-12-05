@@ -14184,3 +14184,42 @@ html.room-on .studio-lock {
   --brr: 0deg;
 }
 /* DIRECTOR-CSS-END */
+
+/* Studio BF-7: the pointer that shows what the agent does in the editor while it builds the video */
+.studio-agent-pointer {
+  position: fixed;
+  inset-block-start: 0;
+  inset-inline-start: 0;
+  z-index: 9000;
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  pointer-events: none;
+  transition: transform 0.9s cubic-bezier(0.3, 0.7, 0.2, 1);
+}
+.studio-agent-arrow {
+  inline-size: 18px;
+  block-size: 18px;
+  background: #7c5cff;
+  clip-path: polygon(0 0, 100% 62%, 58% 66%, 40% 100%);
+  filter: drop-shadow(0 2px 4px rgb(0 0 0 / 0.35));
+}
+.studio-agent-pointer.click .studio-agent-arrow {
+  transform: scale(0.8);
+}
+.studio-agent-label {
+  padding: 4px 10px;
+  border-radius: 999px;
+  background: #1b1b26;
+  color: #fff;
+  font:
+    600 12px/1.3 system-ui,
+    sans-serif;
+  box-shadow: 0 4px 14px rgb(0 0 0 / 0.3);
+  max-inline-size: 260px;
+}
+@media (prefers-reduced-motion: reduce) {
+  .studio-agent-pointer {
+    transition: none;
+  }
+}

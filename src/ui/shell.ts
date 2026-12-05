@@ -9017,9 +9017,120 @@ export function mountEditorShell(
     refresh(true);
   });
 
+  // STUDIO BF-7 / BF-8: what the agent's build run asks of this open editor (see studio-mode/agent-build.ts).
+  const agentBuild = {
+    importPlan: async (
+      input: unknown,
+      media: { query: string; blob: Blob; type: string }[],
+      show: (text: string) => void,
+      signal: AbortSignal,
+    ): Promise<{
+      ok: boolean;
+      scenes: number;
+      layers: number;
+      error: string;
+    }> => {
+      try {
+        session.setPlaying(false);
+        const raw = input as VideoPlan;
+        const themeId = raw.meta?.themeId ?? currentThemeId();
+        const plan = withFeelDefaults(
+          raw,
+          themeById(themeId),
+          themeId ? (feelExtras.get(themeId) ?? null) : null,
+        );
+        // The made pictures and the voice become media named by the plan's own query, so the builder finds them.
+        for (const item of media) {
+          const kind = item.blob.type;
+          const ext = /png/.test(kind)
+            ? 'png'
+            : /jpe?g/.test(kind)
+              ? 'jpg'
+              : /webp/.test(kind)
+                ? 'webp'
+                : /wav/.test(kind)
+                  ? 'wav'
+                  : 'mp3';
+          await importQuiet(
+            new File([item.blob], `${item.query}.${ext}`, { type: kind }),
+          );
+        }
+        const { runPlanBuild } = await planBuildModule();
+        const result = await runPlanBuild(
+          plan,
+          {
+            assets: () => session.source.assets as unknown as readonly Asset[],
+            importFile: importQuiet,
+            sfx: catalogSfx,
+            theme: planThemeById,
+          },
+          (progress) => show(t(`plan.step.${progress.step}`)),
+          signal,
+        );
+        if (!result.project)
+          return {
+            ok: false,
+            scenes: 0,
+            layers: 0,
+            error: result.errors[0] ?? 'The plan could not be built.',
+          };
+        await prepareBuilt(result.project as never, signal, () => undefined);
+        const ids = addBuiltScenes(
+          result.project,
+          t('plan.built', {
+            count: String(result.project.compositions.length),
+          }),
+        );
+        const layers = result.project.compositions.reduce(
+          (sum, scene) => sum + scene.layers.length,
+          0,
+        );
+        return { ok: true, scenes: ids.length, layers, error: '' };
+      } catch (error) {
+        return {
+          ok: false,
+          scenes: 0,
+          layers: 0,
+          error: error instanceof Error ? error.message : String(error),
+        };
+      }
+    },
+    /** Draws what the project holds now (the same code the stage and the export use) and measures nothing it cannot see. */
+    frames: async (times: number[] | null) => {
+      const { renderFrames } = await import('./render-frames');
+      const project = engine.state as unknown as Project;
+      const out: { t: number; data: string; boxes?: number[][] }[] = [];
+      let offset = 0;
+      for (const scene of project.compositions) {
+        const at = times
+          ? times.filter((x) => x >= offset && x < offset + scene.duration)
+          : [0, scene.duration / 2, Math.max(0, scene.duration - 0.05)];
+        const local = at.map((x) => (times ? x - offset : x));
+        if (local.length) {
+          const got = await renderFrames(project, local, {
+            size: 480,
+            compositionId: scene.id,
+          });
+          for (const frame of got) {
+            let text = '';
+            for (let i = 0; i < frame.png.length; i += 0x8000)
+              text += String.fromCharCode(...frame.png.subarray(i, i + 0x8000));
+            out.push({
+              t: Math.round((offset + frame.time) * 100) / 100,
+              data: `data:image/png;base64,${btoa(text)}`,
+            });
+          }
+        }
+        offset += scene.duration;
+      }
+      return out.slice(0, 24);
+    },
+  };
+
   refresh();
   return {
     session,
+    agentBuild,
     /**
      * P4 Part 2: what this project holds, by name, for the panel's Asset
      * Library (media files, My Templates, AI compositions). No bytes.

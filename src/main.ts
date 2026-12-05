@@ -45,6 +45,7 @@ import { studioHostApi } from './studio-mode/host';
 import { StudioSaver } from './studio-mode/saver';
 import { writeLink } from './sync/cloud-links';
 import { mountBuildLock } from './studio-mode/lock';
+import { mountAgentBuild } from './studio-mode/agent-build';
 import { mountStudioRoom } from './studio-mode/room';
 import { mountStudioChrome } from './studio-mode/chrome';
 import { initAccent } from './ui/accent';
@@ -573,7 +574,18 @@ if (studio) {
     videoId: meta.id,
     onClose: () => shell.session.setLayout('editor'),
   });
+  const agentBuild = mountAgentBuild({
+    host: document.querySelector<HTMLElement>('#app')!,
+    hooks: shell.agentBuild,
+    words: {
+      importing: t('studio.agent.importing'),
+      media: t('studio.agent.media'),
+      done: t('studio.agent.done'),
+      looking: t('studio.agent.looking'),
+    },
+  });
   mountBuildLock({
+    onAsk: (ask) => agentBuild.handle(ask),
     app: document.querySelector<HTMLElement>('#app')!,
     shell: document.querySelector<HTMLElement>('.editor-shell')!,
     videoId: meta.id,

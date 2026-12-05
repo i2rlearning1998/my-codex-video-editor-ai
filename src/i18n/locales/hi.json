@@ -2912,6 +2912,10 @@
   "studio.lock.lane.cover": "Cover",
   "studio.lock.lane.edit": "Editing",
   "studio.lock.lane.join": "Jodna",
+  "studio.agent.importing": "AI yahan aapka video bana raha hai",
+  "studio.agent.media": "Pictures aur voice la raha hoon",
+  "studio.agent.done": "Ban gaya. Dekho.",
+  "studio.agent.looking": "Bana hua video dekh raha hoon",
   "studio.lock.stop": "Stop",
   "studio.lock.openRoom": "Agent room kholo",
   "studio.saved": "Studio mein save ho gaya."
