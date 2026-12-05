@@ -12659,17 +12659,17 @@ html.room-on .studio-lock {
 }
 .dface .note {
   animation: dc-note 2.6s ease-out infinite;
-  animation-delay: var(--d);
+  animation-delay: var(--d, 0s);
 }
 .dface .cf {
   animation: dc-conf 1.8s ease-in infinite;
-  animation-delay: var(--d);
+  animation-delay: var(--d, 0s);
   transform-origin: center;
   transform-box: fill-box;
 }
 .dface .sp {
   animation: dc-spk 1.4s ease-in-out infinite;
-  animation-delay: var(--d);
+  animation-delay: var(--d, 0s);
   transform-box: fill-box;
   transform-origin: center;
 }
@@ -13130,7 +13130,7 @@ html.room-on .studio-lock {
     opacity: 1;
   }
   100% {
-    transform: translateY(70px) rotate(var(--r));
+    transform: translateY(70px) rotate(var(--r, 0deg));
     opacity: 0;
   }
 }
