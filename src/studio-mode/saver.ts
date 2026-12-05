@@ -107,6 +107,16 @@ export class StudioSaver {
         this.#timer = setTimeout(() => void this.flush(), 300);
         return;
       }
+      // The video is closed while an AI team makes it (the lock screen explains): keep the work, try again soon, no alarm.
+      if (error instanceof StudioApiError && error.code === 'video_building') {
+        this.o.status('unsaved');
+        this.#retryScheduled = true;
+        this.#timer = setTimeout(() => {
+          this.#retryScheduled = false;
+          void this.flush();
+        }, 4_000);
+        return;
+      }
       const why =
         error instanceof CloudQuotaError
           ? t('studio.spaceFull')

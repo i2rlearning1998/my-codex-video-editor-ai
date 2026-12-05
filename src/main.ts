@@ -44,6 +44,7 @@ import { createCoreCloud } from './studio-mode/core-cloud';
 import { studioHostApi } from './studio-mode/host';
 import { StudioSaver } from './studio-mode/saver';
 import { writeLink } from './sync/cloud-links';
+import { mountBuildLock } from './studio-mode/lock';
 import { mountStudioRoom } from './studio-mode/room';
 import { mountStudioChrome } from './studio-mode/chrome';
 import { initAccent } from './ui/accent';
@@ -571,6 +572,13 @@ if (studio) {
     shell: document.querySelector<HTMLElement>('.editor-shell')!,
     videoId: meta.id,
     onClose: () => shell.session.setLayout('editor'),
+  });
+  mountBuildLock({
+    app: document.querySelector<HTMLElement>('#app')!,
+    shell: document.querySelector<HTMLElement>('.editor-shell')!,
+    videoId: meta.id,
+    openRoom: () => shell.session.setLayout('ai'),
+    roomOpen: () => shell.session.layout === 'ai',
   });
   mountStudioChrome({
     root: document.querySelector<HTMLElement>('#app')!,
