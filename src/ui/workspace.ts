@@ -109,8 +109,12 @@ export function mountWorkspace(
   requestAnimationFrame(() =>
     requestAnimationFrame(() => shell.classList.remove('shell-booting')),
   );
-  let layout = layoutFor(window.innerWidth);
-  let left = leftSize(layout, window.innerWidth) || SIZES.wide.left,
+  // Studio Agent room: the editor can be narrower than the window (the chat panel is beside it), so the layout
+  // follows the editor's own width. With no panel this is the window width, exactly as before.
+  const viewWidth = () =>
+    shell.classList.contains('room-open') ? shell.clientWidth || window.innerWidth : window.innerWidth;
+  let layout = layoutFor(viewWidth());
+  let left = leftSize(layout, viewWidth()) || SIZES.wide.left,
     right = SIZES[layout].right || SIZES.wide.right,
     height: number | null = storedHeight();
   let leftClosed = layout === 'narrow' || layout === 'phone',
@@ -452,7 +456,7 @@ export function mountWorkspace(
     });
   }
   const onWindowResize = () => {
-    const next = layoutFor(window.innerWidth);
+    const next = layoutFor(viewWidth());
     if (next !== layout) {
       // A new layout starts from its own defaults.
       layout = next;
@@ -460,7 +464,7 @@ export function mountWorkspace(
       rightClosed = true;
       left = Math.max(
         LIMITS.left[0],
-        leftSize(layout, window.innerWidth) || left,
+        leftSize(layout, viewWidth()) || left,
       );
       right = Math.max(LIMITS.right[0], SIZES[layout].right || right);
     }

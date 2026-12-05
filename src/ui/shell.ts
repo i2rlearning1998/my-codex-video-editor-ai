@@ -1,3 +1,4 @@
+import { studioRoom } from '../studio-mode/room';
 import type { UsageReporter } from '../host-api/extensions';
 import { markAiProject } from '../project/ai-flag';
 import type { EditorChatEngine } from '../contracts/p3';
@@ -2470,6 +2471,27 @@ export function mountEditorShell(
       );
     if (session.layout === shownLayout) return;
     shownLayout = session.layout;
+    // Studio: the second tab is the Agent room. The editor stays as it is (no AI-layout class, no Director); the chat
+    // panel slides in beside it, and the editor lays itself out by its own, narrower width.
+    const room = studioRoom();
+    if (room) {
+      if (ai) {
+        session.setDrawBrush(null);
+        if (cropTool.active) cropTool.cancel();
+        room.open();
+      } else room.close();
+      try {
+        if (ai) sessionStorage.setItem(LAYOUT_KEY, engine.state.id);
+        else sessionStorage.removeItem(LAYOUT_KEY);
+      } catch {
+        /* a convenience only */
+      }
+      window.setTimeout(() => {
+        canvasView.fit();
+        safely(draw);
+      }, 320);
+      return;
+    }
     // ROUND-C1 L1: AI mode is marked only by this class; data-layout is the
     // workspace's responsive value (wide, medium, narrow, phone) alone.
     shellRoot.classList.toggle('ai-layout', ai);

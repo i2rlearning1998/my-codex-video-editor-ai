@@ -44,6 +44,7 @@ import { createCoreCloud } from './studio-mode/core-cloud';
 import { studioHostApi } from './studio-mode/host';
 import { StudioSaver } from './studio-mode/saver';
 import { writeLink } from './sync/cloud-links';
+import { mountStudioRoom } from './studio-mode/room';
 import { mountStudioChrome } from './studio-mode/chrome';
 import { initAccent } from './ui/accent';
 import { mountTooltips } from './ui/components/tooltip';
@@ -565,6 +566,12 @@ if (studio) {
   engine.on('state:changed', () => studioSaver?.schedule());
   // A video that was never saved gets its first Core copy now.
   if (!studio.doc || studioNote) studioSaver.schedule();
+  mountStudioRoom({
+    app: document.querySelector<HTMLElement>('#app')!,
+    shell: document.querySelector<HTMLElement>('.editor-shell')!,
+    videoId: meta.id,
+    onClose: () => shell.session.setLayout('editor'),
+  });
   mountStudioChrome({
     root: document.querySelector<HTMLElement>('#app')!,
     meta,

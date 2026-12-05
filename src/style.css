@@ -12160,3 +12160,97 @@ body:has(.modal-backdrop) .toast-stack {
 .studio-back:hover {
   background: var(--color-bg-hover);
 }
+
+/* Studio Agent room v1: the editor slides right and gets narrower; the chat panel opens on its left.
+   Nothing inside the editor changes: its own layout follows its (narrower) width (src/ui/workspace.ts). */
+.studio-room {
+  position: fixed;
+  inset-block: 0;
+  inset-inline-start: 0;
+  inline-size: var(--room-w, clamp(320px, 30vw, 440px));
+  background: #fff;
+  border-inline-end: 1px solid rgba(0, 0, 0, 0.12);
+  transform: translateX(-102%);
+  visibility: hidden;
+  transition:
+    transform 0.28s cubic-bezier(0.2, 0.7, 0.2, 1),
+    visibility 0s linear 0.28s;
+  z-index: 60;
+  display: flex;
+  flex-direction: column;
+}
+.studio-room.on {
+  transform: none;
+  visibility: visible;
+  transition:
+    transform 0.28s cubic-bezier(0.2, 0.7, 0.2, 1),
+    visibility 0s;
+}
+.studio-room-frame {
+  flex: 1;
+  min-block-size: 0;
+  inline-size: 100%;
+  border: 0;
+  background: #fff;
+}
+.studio-room-back {
+  display: none;
+}
+.editor-shell {
+  transition: margin-inline-start 0.28s cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+.editor-shell.room-open {
+  margin-inline-start: var(--room-w, clamp(320px, 30vw, 440px));
+}
+@media (max-width: 767px) {
+  /* Phone: the chat covers the editor (it is too narrow to share the screen); the way back is the bar on top. */
+  .studio-room {
+    --room-w: 100vw;
+    inline-size: 100vw;
+  }
+  .editor-shell.room-open {
+    margin-inline-start: 0;
+  }
+  .studio-room > .studio-room-back {
+    display: block;
+    appearance: none;
+    text-align: start;
+    min-block-size: 48px;
+    padding: 12px 16px;
+    font: 600 16px system-ui, sans-serif;
+    border: 0;
+    border-radius: 0;
+    border-block-end: 1px solid rgba(0, 0, 0, 0.12);
+    background: #f4f2fb;
+    color: #1b1740;
+  }
+}
+@media (max-width: 1023px) {
+  .studio-room-ready .editor-shell:not(.ai-layout) .layout-switch {
+    display: inline-flex;
+  }
+}
+@media (max-width: 767px) {
+  /* On a phone the top bar has no room for both switches: the Editor | Agent room one stays, the 2D switch goes. */
+  .studio-room-ready .mode-switch {
+    display: none;
+  }
+  .studio-room-ready .topbar {
+    grid-template-columns: minmax(0, 1fr) auto auto;
+  }
+  .studio-room-ready .topbar-center {
+    display: flex;
+  }
+  .studio-room-ready #project-name {
+    max-inline-size: 70px;
+  }
+  .studio-room-ready .topbar #undo {
+    display: none;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .studio-room,
+  .editor-shell {
+    transition: none;
+  }
+}

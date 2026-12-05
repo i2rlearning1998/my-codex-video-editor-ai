@@ -2894,5 +2894,7 @@
   "studio.project": "Project",
   "studio.agentRoom": "Agent room",
   "studio.agentRoomTitle": "Talk to your AI team in the Agent room",
+  "studio.roomBack": "Editor",
+  "studio.roomLabel": "Agent room chat",
   "studio.saved": "Saved to Studio."
 }
