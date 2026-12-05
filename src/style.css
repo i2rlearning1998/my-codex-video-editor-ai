@@ -12255,8 +12255,8 @@ body:has(.modal-backdrop) .toast-stack {
   }
 }
 
-/* Studio: the dark screen shown while an AI team makes the video (src/studio-mode/lock.ts). It sits over the editor only;
-   the chat panel stays visible and usable next to it (Stop is always there). */
+/* Studio: the cinematic veil over the EDITOR while an AI team makes the video (src/studio-mode/lock.ts). The chat panel
+   next to it is never covered. The editor underneath stays visible as a preview; clicks do nothing (the shell is inert). */
 .studio-lock {
   position: fixed;
   inset-block: 0;
@@ -12264,12 +12264,23 @@ body:has(.modal-backdrop) .toast-stack {
   inset-inline-start: 0;
   z-index: 50;
   display: grid;
-  place-items: center;
-  padding: 24px;
-  background: radial-gradient(1200px 600px at 50% 30%, #1b1740 0%, #0a0a1c 70%);
-  color: #f2f0ff;
+  place-items: end center;
+  padding: 0 24px 11vh;
+  color: #f4f2ff;
   overflow: hidden;
+  /* soft dark over the picture, deeper toward the sides (the "shadow at the edges") */
+  background:
+    linear-gradient(90deg, rgba(5, 5, 16, 0.78) 0%, rgba(5, 5, 16, 0) 22%, rgba(5, 5, 16, 0) 78%, rgba(5, 5, 16, 0.78) 100%),
+    radial-gradient(120% 90% at 50% 45%, rgba(10, 10, 28, 0.28) 0%, rgba(6, 6, 18, 0.7) 100%);
+  -webkit-backdrop-filter: blur(5px) saturate(0.85);
+  backdrop-filter: blur(5px) saturate(0.85);
   transition: inset-inline-start 0.28s cubic-bezier(0.2, 0.7, 0.2, 1);
+  animation: studio-veil-in 0.5s ease both;
+}
+@keyframes studio-veil-in {
+  from {
+    opacity: 0;
+  }
 }
 html.room-on .studio-lock {
   inset-inline-start: var(--room-w, clamp(320px, 30vw, 440px));
@@ -12278,58 +12289,94 @@ html.room-on .studio-lock {
   position: absolute;
   inset: -20%;
   background:
-    radial-gradient(40% 40% at 30% 40%, rgba(124, 92, 255, 0.35), transparent 70%),
-    radial-gradient(35% 35% at 70% 60%, rgba(0, 200, 190, 0.22), transparent 70%);
+    radial-gradient(40% 40% at 30% 40%, rgba(124, 92, 255, 0.18), transparent 70%),
+    radial-gradient(35% 35% at 70% 60%, rgba(0, 200, 190, 0.12), transparent 70%);
   animation: studio-lock-drift 9s ease-in-out infinite alternate;
+  pointer-events: none;
 }
 @keyframes studio-lock-drift {
   to {
     transform: translate3d(4%, -3%, 0) scale(1.08);
   }
 }
+/* thin black bars at top and bottom, like a film frame */
+.studio-lock-letter {
+  position: absolute;
+  inset-inline: 0;
+  block-size: 6vh;
+  background: #000;
+  animation: studio-letter-in 0.7s cubic-bezier(0.2, 0.7, 0.2, 1) both;
+}
+.studio-lock-letter.top {
+  inset-block-start: 0;
+  transform-origin: top;
+}
+.studio-lock-letter.bottom {
+  inset-block-end: 0;
+  transform-origin: bottom;
+}
+@keyframes studio-letter-in {
+  from {
+    transform: scaleY(0);
+  }
+}
 .studio-lock-card {
   position: relative;
-  inline-size: min(520px, 100%);
+  inline-size: min(560px, 100%);
   display: flex;
   flex-direction: column;
-  gap: 14px;
+  gap: 10px;
   text-align: center;
+  text-shadow: 0 2px 18px rgba(0, 0, 0, 0.7);
 }
 .studio-lock-card h2 {
   margin: 0;
-  font: 700 22px/1.25 system-ui, sans-serif;
+  font: 600 14px/1.3 system-ui, sans-serif;
+  letter-spacing: 0.02em;
+  color: #cfc9ff;
   overflow-wrap: anywhere;
 }
 .studio-lock-kicker {
   margin: 0;
-  font: 600 14px system-ui, sans-serif;
-  color: #b9b2ff;
+  font: 500 12px system-ui, sans-serif;
+  color: #a9a2ee;
+  opacity: 0.85;
 }
 .studio-lock-now > span {
   display: block;
+  animation: studio-line-in 0.7s ease both;
+}
+@keyframes studio-line-in {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+    filter: blur(4px);
+  }
 }
 .studio-lock-now {
-  margin: 4px 0;
-  font: 600 20px/1.35 system-ui, sans-serif;
-  min-block-size: 54px;
+  margin: 2px 0;
+  font: 600 clamp(20px, 2.6vw, 30px) / 1.3 system-ui, sans-serif;
+  min-block-size: 40px;
 }
 .studio-lock-bar {
-  block-size: 8px;
+  inline-size: min(260px, 70%);
+  margin-inline: auto;
+  block-size: 3px;
   border-radius: 99px;
-  background: rgba(255, 255, 255, 0.14);
+  background: rgba(255, 255, 255, 0.18);
   overflow: hidden;
 }
 .studio-lock-bar > i {
   display: block;
   block-size: 100%;
   inline-size: 0;
-  background: linear-gradient(90deg, #7c5cff, #20d3c2);
+  background: linear-gradient(90deg, #9c86ff, #3fe0d0);
   border-radius: 99px;
   transition: inline-size 0.6s ease;
 }
 .studio-lock-small {
   margin: 0;
-  font: 400 14px/1.45 system-ui, sans-serif;
+  font: 400 13px/1.45 system-ui, sans-serif;
   color: #c9c5ee;
 }
 .studio-lock-lanes {
@@ -12338,54 +12385,55 @@ html.room-on .studio-lock {
   padding: 0;
   display: flex;
   flex-wrap: wrap;
-  gap: 8px;
+  gap: 6px;
   justify-content: center;
 }
 .studio-lock-lanes li {
-  padding: 5px 12px;
+  padding: 3px 10px;
   border-radius: 99px;
-  font: 600 13px system-ui, sans-serif;
+  font: 500 12px system-ui, sans-serif;
   background: rgba(255, 255, 255, 0.1);
   color: #c9c5ee;
 }
 .studio-lock-lanes li[data-state='running'] {
-  background: #7c5cff;
+  background: rgba(124, 92, 255, 0.85);
   color: #fff;
 }
 .studio-lock-lanes li[data-state='done'] {
-  background: rgba(32, 211, 194, 0.25);
+  background: rgba(32, 211, 194, 0.22);
   color: #aef5ec;
 }
 .studio-lock-lanes li[data-state='skipped'] {
   opacity: 0.4;
   text-decoration: line-through;
 }
+/* small and out of the way: the real Stop is in the chat */
 .studio-lock-row {
+  position: absolute;
+  inset-block-end: calc(6vh + 10px);
+  inset-inline-end: 14px;
   display: flex;
-  gap: 10px;
-  justify-content: center;
-  margin-block-start: 6px;
+  gap: 8px;
 }
 .studio-lock-row button {
   appearance: none;
-  min-block-size: 44px;
-  padding: 0 18px;
-  border-radius: 12px;
+  min-block-size: 36px;
+  padding: 0 14px;
+  border-radius: 99px;
   border: 1px solid rgba(255, 255, 255, 0.25);
-  background: rgba(255, 255, 255, 0.08);
+  background: rgba(10, 10, 28, 0.55);
   color: #fff;
-  font: 600 15px system-ui, sans-serif;
+  font: 500 13px system-ui, sans-serif;
   cursor: pointer;
 }
 .studio-lock-row .studio-lock-stop {
-  background: #e5484d;
-  border-color: #e5484d;
+  border-color: rgba(229, 72, 77, 0.8);
 }
 .studio-lock-row button[hidden] {
   display: none;
 }
 @media (max-width: 767px) {
-  /* Phone: the chat covers the editor when it is open; the lock screen is what is under it. */
+  /* Phone: the chat covers the editor when it is open; the veil is what is under it. */
   html.room-on .studio-lock {
     inset-inline-start: 0;
   }
@@ -12395,7 +12443,10 @@ html.room-on .studio-lock {
     animation: none;
   }
   .studio-lock,
+  .studio-lock-letter,
+  .studio-lock-now > span,
   .studio-lock-bar > i {
     transition: none;
+    animation: none;
   }
 }

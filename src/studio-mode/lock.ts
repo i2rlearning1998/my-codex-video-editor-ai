@@ -1,8 +1,9 @@
-// Studio: while an AI team is making this video (a Director or Team job of this video's chat) the editor is closed for
-// edits. The Core refuses to save the document meanwhile (423 video_building); here the person sees a dark screen that
-// tells what is really happening: every line is read from the job (clip 2 of 4, joining, voice ...), never invented and
-// never padded with fake progress. It lifts by itself when the job is done, stopped, paused or failed. Stop is a button here
-// too and always in the chat. Text only; nothing from the server is ever used as markup.
+// Studio: while an AI team is making this video (a Director or Team job of this video's chat) the editor is a read-only
+// preview. The Core refuses to save the document meanwhile (423 video_building). The person sees a soft cinematic veil over
+// the EDITOR ONLY (blur, shadow at the sides, thin letterbox bars, one line of text that changes with the work); the chat
+// panel next to it is never covered and works as always (Stop, queue, Send now). Every line is read from the job (clip 2 of
+// 4, joining, voice ...), never invented and never padded with fake progress. It lifts by itself when the job is done,
+// stopped, paused or failed. Text only; nothing from the server is ever used as markup.
 import { t } from '../i18n';
 import { core } from './core-cloud';
 
@@ -86,12 +87,17 @@ export function mountBuildLock(o: {
   const make = (): HTMLElement => {
     const el = document.createElement('section');
     el.className = 'studio-lock';
-    el.setAttribute('role', 'alertdialog');
-    el.setAttribute('aria-modal', 'true');
+    el.setAttribute('role', 'status');
     el.setAttribute('aria-live', 'polite');
     const glow = document.createElement('div');
     glow.className = 'studio-lock-glow';
     glow.setAttribute('aria-hidden', 'true');
+    const barTop = document.createElement('div');
+    barTop.className = 'studio-lock-letter top';
+    const barBottom = document.createElement('div');
+    barBottom.className = 'studio-lock-letter bottom';
+    barTop.setAttribute('aria-hidden', 'true');
+    barBottom.setAttribute('aria-hidden', 'true');
     const card = document.createElement('div');
     card.className = 'studio-lock-card';
     const kicker = document.createElement('p');
@@ -109,9 +115,6 @@ export function mountBuildLock(o: {
     parts.barText.className = 'studio-lock-small';
     parts.lanes = document.createElement('ul');
     parts.lanes.className = 'studio-lock-lanes';
-    const note = document.createElement('p');
-    note.className = 'studio-lock-small';
-    note.textContent = t('studio.lock.note');
     const row = document.createElement('div');
     row.className = 'studio-lock-row';
     parts.room = document.createElement('button');
@@ -124,8 +127,15 @@ export function mountBuildLock(o: {
     parts.stop.textContent = t('studio.lock.stop');
     parts.stop.addEventListener('click', () => lock.stop());
     row.append(parts.room, parts.stop);
-    card.append(kicker, parts.title, parts.now, barWrap, parts.barText, parts.lanes, note, row);
-    el.append(glow, card);
+    card.append(
+      kicker,
+      parts.title,
+      parts.now,
+      barWrap,
+      parts.barText,
+      parts.lanes,
+    );
+    el.append(glow, barTop, barBottom, card, row);
     return el;
   };
 
@@ -133,18 +143,26 @@ export function mountBuildLock(o: {
     if (!box) return;
     parts.title.textContent = b.title;
     // One line per thing that is happening right now (parallel clips each get their own line).
-    parts.now.replaceChildren(
-      ...b.steps.slice(0, 4).map((st) => {
-        const line = document.createElement('span');
-        line.textContent = stepText(st);
-        return line;
-      }),
-    );
+    // Only when the words change (not at every look at the job), so the line fades in once instead of flickering.
+    const lines = b.steps.slice(0, 4).map(stepText);
+    const key = lines.join('\n');
+    if (parts.now.dataset.key !== key) {
+      parts.now.dataset.key = key;
+      parts.now.replaceChildren(
+        ...lines.map((txt) => {
+          const line = document.createElement('span');
+          line.textContent = txt;
+          return line;
+        }),
+      );
+    }
     const pct = b.count ? Math.round((b.done / b.count) * 100) : 0;
     parts.bar.style.inlineSize = `${pct}%`;
     parts.bar.parentElement?.setAttribute('aria-valuenow', String(pct));
     parts.barText.textContent =
-      b.count > 0 ? t('studio.lock.progress', { done: b.done, count: b.count }) : '';
+      b.count > 0
+        ? t('studio.lock.progress', { done: b.done, count: b.count })
+        : '';
     parts.lanes.replaceChildren(
       ...b.lanes.map((ln) => {
         const li = document.createElement('li');
@@ -182,7 +200,10 @@ export function mountBuildLock(o: {
     if (stopped) return;
     let next = 3000;
     try {
-      const r = await core('GET', `/v1/studio/videos/${encodeURIComponent(o.videoId)}/build`);
+      const r = await core(
+        'GET',
+        `/v1/studio/videos/${encodeURIComponent(o.videoId)}/build`,
+      );
       const d = (await r.json()) as { building: boolean; build?: Build };
       if (d.building && d.build) {
         show(d.build);
@@ -212,7 +233,10 @@ export function mountBuildLock(o: {
       if (!b) return;
       parts.stop.disabled = true;
       const path = b.kind === 'team' ? 'team' : 'director';
-      void core('POST', `/v1/studio/agent/${path}/${encodeURIComponent(b.job_id)}/cancel`)
+      void core(
+        'POST',
+        `/v1/studio/agent/${path}/${encodeURIComponent(b.job_id)}/cancel`,
+      )
         .catch(() => undefined)
         .finally(() => {
           parts.stop.disabled = false;
