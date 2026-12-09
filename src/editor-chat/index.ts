@@ -125,12 +125,15 @@ export function resolveSelection(
         .find((x) => x.layerId === l.id);
       out.push({
         scene: sc,
-        text: `LAYER ${JSON.stringify({ ...l, children: undefined })}${clip ? `\nITS CLIP ${JSON.stringify(clip)}` : ''}`,
+        text: `IN SCENE ${sc.id}\nLAYER ${JSON.stringify({ ...l, children: undefined })}${clip ? `\nITS CLIP ${JSON.stringify(clip)}` : ''}`,
       });
     } else if (r.kind === 'clip') {
       const clip = sc.tracks.flatMap((t) => t.clips).find((x) => x.id === r.id);
       if (!clip) return null;
-      out.push({ scene: sc, text: `CLIP ${JSON.stringify(clip)}` });
+      out.push({
+        scene: sc,
+        text: `IN SCENE ${sc.id}\nCLIP ${JSON.stringify(clip)}`,
+      });
     } else {
       const from = r.from ?? 0;
       const to = r.to ?? sc.duration;

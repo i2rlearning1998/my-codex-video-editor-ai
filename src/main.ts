@@ -48,7 +48,12 @@ import { StudioSaver } from './studio-mode/saver';
 import { writeLink } from './sync/cloud-links';
 import { mountBuildLock } from './studio-mode/lock';
 import { mountAgentBuild } from './studio-mode/agent-build';
-import { mountStudioRoom } from './studio-mode/room';
+import { mountStudioRoom, studioRoom } from './studio-mode/room';
+import {
+  createStudioChat,
+  mountChatBridge,
+} from './studio-mode/chat-bridge';
+import { locateLayer } from './render/adapter';
 import { mountStudioChrome } from './studio-mode/chrome';
 import { initAccent } from './ui/accent';
 import { mountTooltips } from './ui/components/tooltip';
@@ -596,6 +601,29 @@ if (studio) {
       shell: document.querySelector<HTMLElement>('.editor-shell')!,
       videoId: meta.id,
       onClose: () => shell.session.setLayout('editor'),
+    });
+    // Chat editing: what is selected goes to the chat panel, and a request from it becomes a proposal the person applies (one undo step).
+    const studioChat = createStudioChat({
+      engine,
+      sceneId: () => shell.session.source.composition.id,
+    });
+    mountChatBridge({
+      chat: () => Promise.resolve(studioChat),
+      sceneId: () => shell.session.source.composition.id,
+      selection: () =>
+        shell.session.selectedIds.map((id) => ({
+          id,
+          name:
+            locateLayer(shell.session.source.composition.layers, id)?.layer
+              .name ?? id,
+        })),
+      onSelection: (f) => shell.session.onChange(f),
+      room: () => studioRoom(),
+      words: {
+        noChat: t('studio.chatEditNoChat'),
+        noSelection: t('studio.chatEditNoSelection'),
+        failed: t('studio.chatEditFailed'),
+      },
     });
     const agentBuild = mountAgentBuild({
       host: document.querySelector<HTMLElement>('#app')!,

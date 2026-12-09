@@ -8,6 +8,8 @@ export interface StudioRoom {
   open(): void;
   close(): void;
   readonly isOpen: boolean;
+  /** The chat frame's window (null until the room was opened once): the editor talks to the chat through it. */
+  readonly frameWindow: Window | null;
 }
 
 let current: StudioRoom | null = null;
@@ -48,6 +50,9 @@ export function mountStudioRoom(o: {
   const room: StudioRoom = {
     get isOpen() {
       return opened;
+    },
+    get frameWindow() {
+      return frame?.contentWindow ?? null;
     },
     open() {
       if (opened) return;
