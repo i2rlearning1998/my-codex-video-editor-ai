@@ -12202,11 +12202,41 @@ body:has(.modal-backdrop) .toast-stack {
 .editor-shell.room-open {
   margin-inline-start: var(--room-w, clamp(320px, 30vw, 440px));
 }
+/* The editor's stylesheet reads the WINDOW width (media queries) while its scripts read its own width, so a narrowed editor
+   was drawn half in one layout and half in another (panels floating over the timeline, a crowded top bar). Below 1600 px the
+   chat therefore does not push the editor: it is a drawer over it, and the editor keeps the whole window and its normal
+   layout for that width. From 1600 px the editor still has 1160 px or more beside the chat, so the two sit side by side. */
+@media (max-width: 1599px) {
+  .studio-room {
+    --room-w: min(440px, 92vw);
+    inline-size: min(440px, 92vw);
+    box-shadow: 0 0 40px rgba(10, 8, 30, 0.35);
+  }
+  .editor-shell.room-open {
+    margin-inline-start: 0;
+  }
+  .studio-room > .studio-room-back {
+    display: block;
+    appearance: none;
+    text-align: start;
+    min-block-size: 48px;
+    padding: 12px 16px;
+    font:
+      600 16px system-ui,
+      sans-serif;
+    border: 0;
+    border-radius: 0;
+    border-block-end: 1px solid rgba(0, 0, 0, 0.12);
+    background: #f4f2fb;
+    color: #1b1740;
+  }
+}
 @media (max-width: 767px) {
   /* Phone: the chat covers the editor (it is too narrow to share the screen); the way back is the bar on top. */
   .studio-room {
     --room-w: 100vw;
     inline-size: 100vw;
+    box-shadow: none;
   }
   .editor-shell.room-open {
     margin-inline-start: 0;
@@ -12231,6 +12261,20 @@ body:has(.modal-backdrop) .toast-stack {
   .studio-room-ready .editor-shell:not(.ai-layout) .layout-switch {
     display: inline-flex;
   }
+  /* Tablet: the top bar has room for ONE switch beside the file name and the actions: Editor | Agent room.
+     (The 2D animation switch is still in the menu's mode list on a wider window.) */
+  .studio-room-ready .mode-switch {
+    display: none;
+  }
+  .studio-room-ready .topbar {
+    grid-template-columns: minmax(0, 1fr) auto auto;
+  }
+  .studio-room-ready .topbar-center {
+    display: flex;
+  }
+  .studio-room-ready #project-name {
+    max-inline-size: 140px;
+  }
 }
 @media (max-width: 767px) {
   /* On a phone the top bar has no room for both switches: the Editor | Agent room one stays, the 2D switch goes. */
@@ -12246,7 +12290,14 @@ body:has(.modal-backdrop) .toast-stack {
   .studio-room-ready #project-name {
     max-inline-size: 70px;
   }
-  .studio-room-ready .topbar #undo {
+  .studio-room-ready .topbar #undo,
+  .studio-room-ready .topbar #theme-toggle {
+    display: none;
+  }
+  .studio-room-ready .topbar-start {
+    flex: none;
+  }
+  .studio-room-ready #project-name {
     display: none;
   }
 }
@@ -12464,8 +12515,8 @@ html.room-on .studio-lock {
 .studio-lock-row button[hidden] {
   display: none;
 }
-@media (max-width: 767px) {
-  /* Phone: the chat covers the editor when it is open; the veil is what is under it. */
+@media (max-width: 1599px) {
+  /* Below 1600 px the chat is a drawer over the editor, so the veil covers the whole editor. */
   html.room-on .studio-lock {
     inset-inline-start: 0;
   }
