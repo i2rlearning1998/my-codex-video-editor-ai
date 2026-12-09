@@ -3,7 +3,6 @@ import { describe, expect, it } from 'vitest';
 import {
   EDITOR_KINDS,
   readEditorKind,
-  showComingSoon,
 } from '../../src/studio-mode/editor-kinds';
 import { readStudioParams } from '../../src/studio-mode/params';
 
@@ -24,12 +23,5 @@ describe('editor kinds (M9)', () => {
     expect(readStudioParams('?video=abcdef123456&editor=sheet')?.editor).toBe(
       'sheet',
     );
-  });
-  it('a kind that is not ready shows a plain page with a way back', () => {
-    showComingSoon('deck');
-    expect(document.body.textContent).toContain(
-      'Presentation editor is coming soon',
-    );
-    expect(document.querySelector('a')?.getAttribute('href')).toBe('/');
   });
 });

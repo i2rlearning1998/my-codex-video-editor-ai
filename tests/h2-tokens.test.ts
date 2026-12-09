@@ -146,6 +146,9 @@ describe('H2 design tokens', () => {
       '--paragraph-spacing',
       // T6: a fixed-height text box's stored height (inline).
       '--fixed-height',
+      // The Director veil: each falling piece sets its own delay and turn inline (the stylesheet has fallbacks).
+      '--d',
+      '--r',
     ]);
     const missing = [
       ...new Set(

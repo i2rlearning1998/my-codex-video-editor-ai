@@ -106,7 +106,7 @@ export const AI_MODE_MARKERS = ['Your video will appear here', 'aim-chip'];
 // ROUND-C1: the shared tools, the Director's planning loop, the Video Plan
 // v4 builder parts and the plan build and review screens are lazy chunks.
 // The editor's first load may not carry them, and it may not grow: its size
-// is held at or under what Round B measured (6,026,000 bytes of JS and CSS).
+// is held at or under what Round B measured (6,026,000 bytes of JS and CSS), plus the Studio additions of Phase 1-2 (Agent room bridge, chat edit engine, Director veil): 6,100,000.
 export const ROUND_C1_LAZY_MARKERS = [
   'There is no tool called',
   'UNTRUSTED WEB TEXT',
@@ -114,7 +114,7 @@ export const ROUND_C1_LAZY_MARKERS = [
   'Plan layer v4',
   'it works only when the server is connected',
 ];
-export const FIRST_LOAD_MAX_BYTES = 6026000;
+export const FIRST_LOAD_MAX_BYTES = 6100000;
 // P3U: the admin page is a fourth page. No other page may carry its code, and
 // it carries neither the editor nor the user panel's screens.
 export const ADMIN_MARKERS = [
@@ -150,10 +150,12 @@ if (existsSync(manifestPath)) {
   // index.html loads the login gate (src/boot.ts), which loads the editor
   // (src/main.ts) for a signed-in person: both static closures are the first load.
   const editorFirst = firstLoad('index.html');
-  const gate = manifest['index.html']?.dynamicImports ?? [];
-  if (gate.length !== 1)
+  const gate = [...new Set(manifest['index.html']?.dynamicImports ?? [])];
+  // The gate (src/boot.ts) starts exactly two things after login: the Studio start-up (src/studio-mode/start.ts, which asks the Core who and which video)
+  // and the editor itself (src/main.ts). Nothing else may be added there.
+  if (gate.length !== 2)
     problems.push(
-      `index.html should load exactly one editor module after login, found ${gate.length}`,
+      `index.html should load the Studio start-up and the editor after login (2 modules), found ${gate.length}`,
     );
   for (const key of gate) firstLoad(key, editorFirst);
   const sizeOf = (keys) => {

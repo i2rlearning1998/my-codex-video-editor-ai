@@ -3,6 +3,7 @@
 // gets a plain page, never the editor. Nothing here sends a key or a password.
 import { t } from '../i18n';
 import { core, StudioApiError } from './core-cloud';
+import { EDITOR_KINDS } from './editor-kinds';
 import type { StudioParams } from './params';
 import { setStudioSession, type StudioVideoMeta } from './session';
 
@@ -35,6 +36,16 @@ function stop(title: string, text: string, href: string, label: string): void {
 
 /** True when the editor may start; false when a page was shown instead (or the browser is leaving). */
 export async function startStudioMode(params: StudioParams): Promise<boolean> {
+  if (!EDITOR_KINDS[params.editor].live) {
+    // M9: a kind of editor that does not exist yet never loads the video editor
+    stop(
+      `${EDITOR_KINDS[params.editor].label} is coming soon`,
+      'This kind of design is not ready yet. Your other designs are safe. You can make a video now.',
+      '/',
+      'Back to Studio',
+    );
+    return false;
+  }
   let email: string;
   try {
     const me = (await (await core('GET', '/v1/me')).json()) as {
