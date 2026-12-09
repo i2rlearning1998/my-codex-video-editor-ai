@@ -14312,6 +14312,33 @@ html.studio-preview .preview-panel .canvas-stage * {
 html.studio-preview .timeline {
   min-height: 0;
 }
+/* The Canvas look: only the picture and a slim play bar. No top bar (Export is the chat's own button), no frames inside frames. */
+html.studio-preview .editor-shell {
+  grid-template-rows: 0 minmax(0, 1fr) auto 0 !important;
+  gap: 0 !important;
+  padding: 0 !important;
+  background: #0b0a14 !important;
+}
+html.studio-preview .topbar,
+html.studio-preview .preview-toolbar {
+  display: none !important;
+}
+html.studio-preview .preview-panel {
+  border: 0 !important;
+  border-radius: 0 !important;
+  background: transparent !important;
+  margin: 0 !important;
+  padding: 10px 10px 0 !important;
+}
+html.studio-preview .canvas-stage {
+  background: transparent !important;
+  border-radius: 14px;
+}
+html.studio-preview .timeline {
+  border: 0 !important;
+  background: transparent !important;
+  padding: 6px 0 12px !important;
+}
 .studio-canvas-add {
   height: 32px;
   width: 36px;

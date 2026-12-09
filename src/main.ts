@@ -546,8 +546,13 @@ if (studio) {
     shell.session.setLayout('editor');
     // The stage opens on the first moment with content, not the black frame of a fade-in at 0:00.
     try {
+      // A little after the picture has arrived (its fade-in is over), so the first thing seen is the picture, not a dim frame.
+      const scene = shell.session.source.composition;
       shell.session.setCurrentTime(
-        firstContentTime(shell.session.source.composition as never),
+        Math.min(
+          firstContentTime(scene as never) + 0.6,
+          Math.max(0, scene.duration / 2),
+        ),
       );
     } catch {
       /* the stage stays at the start */
