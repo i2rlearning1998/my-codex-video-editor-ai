@@ -36,6 +36,8 @@ interface BridgeDeps {
   readonly chat: () => Promise<EditorChatEngine | null>;
   readonly selection: () => readonly { id: string; name: string }[];
   readonly sceneId: () => string;
+  /** The open scene (its name is shown on the chip). */
+  readonly scene: () => { id: string; name: string };
   readonly onSelection: (listener: () => void) => () => void;
   readonly room: () => { frameWindow: Window | null } | null;
   /** Words the person sees (already translated). */
@@ -53,18 +55,21 @@ export function mountChatBridge(d: BridgeDeps): () => void {
   let last = '';
   const sendSelection = (force = false) => {
     const items = d.selection().map((s) => ({ id: s.id, name: s.name }));
-    const key = JSON.stringify(items);
+    const scene = d.scene();
+    const key = JSON.stringify([items, scene]);
     if (!force && key === last) return;
     last = key;
-    post({ sf: 'selection', items });
+    post({ sf: 'selection', items, scene });
   };
   const stopSel = d.onSelection(() => sendSelection());
-  const refs = (): SelectionRef[] =>
-    d.selection().map((s) => ({
-      kind: 'layer' as const,
-      id: s.id,
-      sceneId: d.sceneId(),
-    }));
+  const refs = (target: string): SelectionRef[] =>
+    target === 'scene'
+      ? [{ kind: 'scene' as const, id: d.sceneId() }]
+      : d.selection().map((s) => ({
+          kind: 'layer' as const,
+          id: s.id,
+          sceneId: d.sceneId(),
+        }));
   const running = new Map<string, AbortController>();
   const listener = async (e: MessageEvent) => {
     const frame = d.room()?.frameWindow;
@@ -74,6 +79,7 @@ export function mountChatBridge(d: BridgeDeps): () => void {
       req?: string;
       id?: string;
       text?: string;
+      target?: string;
     } | null;
     if (!m || typeof m.sf !== 'string') return;
     if (m.sf === 'hello') {
@@ -87,7 +93,7 @@ export function mountChatBridge(d: BridgeDeps): () => void {
         post({ sf: 'edit-result', req, ok: false, message: d.words.noChat });
         return;
       }
-      const sel = refs();
+      const sel = refs(m.target === 'scene' ? 'scene' : 'layers');
       if (!sel.length) {
         post({
           sf: 'edit-result',

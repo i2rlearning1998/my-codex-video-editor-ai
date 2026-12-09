@@ -614,6 +614,10 @@ if (studio) {
     mountChatBridge({
       chat: () => Promise.resolve(studioChat),
       sceneId: () => shell.session.source.composition.id,
+      scene: () => ({
+        id: shell.session.source.composition.id,
+        name: shell.session.source.composition.name,
+      }),
       selection: () =>
         shell.session.selectedIds.map((id) => ({
           id,
