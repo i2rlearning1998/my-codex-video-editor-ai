@@ -10,14 +10,16 @@
 // checks every one with its own validators and applies them as ONE undo step. The model question goes to the Core
 // (/v1/studio/editor/ask: same models, same limits as the chat). Nothing here shows the editor file.
 import type { EditorChatEngine, SelectionRef } from '../contracts/p3';
-import {
-  createEditorChatEngine,
-  type EditorChatDeps,
-  type ModelAsk,
-} from '../editor-chat';
+/** One charged model call (the shape the editor chat engine expects). */
+export type ModelAsk = (req: {
+  readonly system: string;
+  readonly user: string;
+  readonly maxOutputTokens: number;
+  readonly signal?: AbortSignal;
+}) => Promise<{ readonly text: string; readonly credits: number }>;
 import { core } from './core-cloud';
 
-const PROMPT =
+export const STUDIO_EDIT_PROMPT =
   'You change a video project for a person who asked in plain words. Answer with ONE JSON object {"summary": string, "commands": [...]} and nothing else. "summary" is one short plain sentence about what changes. Use only these command types: {{commands}}. Every command needs "compositionId" (the scene named in the selection). Change only what was asked, and only the selected items. {{context}}';
 
 /** The model question, answered by the Core (limits and charges are the Core's). */
@@ -29,19 +31,6 @@ export const coreAsk: ModelAsk = async ({ system, user, maxOutputTokens }) => {
   const j = (await r.json()) as { text: string; credits?: number };
   return { text: j.text ?? '', credits: j.credits ?? 0 };
 };
-
-export function createStudioChat(o: {
-  readonly engine: EditorChatDeps['engine'];
-  readonly sceneId: () => string;
-  readonly ask?: ModelAsk;
-}): EditorChatEngine {
-  return createEditorChatEngine({
-    engine: o.engine,
-    sceneId: o.sceneId,
-    prompt: () => PROMPT,
-    ask: o.ask ?? coreAsk,
-  });
-}
 
 interface BridgeDeps {
   readonly chat: () => Promise<EditorChatEngine | null>;

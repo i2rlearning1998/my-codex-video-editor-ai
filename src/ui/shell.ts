@@ -3850,8 +3850,7 @@ export function mountEditorShell(
       });
   }
   if (getStudioSession()) {
-    for (const id of ['#export-json', '#open-brief'])
-      element(id).remove();
+    for (const id of ['#export-json', '#open-brief']) element(id).remove();
     // The Open label holds the (unused) file input the rest of this file still wires: hide it, do not remove it.
     element('#open-project-label').style.display = 'none';
   }

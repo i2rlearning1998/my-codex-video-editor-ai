@@ -50,9 +50,11 @@ import { mountBuildLock } from './studio-mode/lock';
 import { mountAgentBuild } from './studio-mode/agent-build';
 import { mountStudioRoom, studioRoom } from './studio-mode/room';
 import {
-  createStudioChat,
+  coreAsk,
   mountChatBridge,
+  STUDIO_EDIT_PROMPT,
 } from './studio-mode/chat-bridge';
+import { createEditorChatEngine } from './editor-chat';
 import { locateLayer } from './render/adapter';
 import { mountStudioChrome } from './studio-mode/chrome';
 import { initAccent } from './ui/accent';
@@ -603,9 +605,11 @@ if (studio) {
       onClose: () => shell.session.setLayout('editor'),
     });
     // Chat editing: what is selected goes to the chat panel, and a request from it becomes a proposal the person applies (one undo step).
-    const studioChat = createStudioChat({
+    const studioChat = createEditorChatEngine({
       engine,
       sceneId: () => shell.session.source.composition.id,
+      prompt: () => STUDIO_EDIT_PROMPT,
+      ask: coreAsk,
     });
     mountChatBridge({
       chat: () => Promise.resolve(studioChat),
