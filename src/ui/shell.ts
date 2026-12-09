@@ -1,4 +1,6 @@
 import { studioRoom } from '../studio-mode/room';
+import { studioCardSync } from '../studio-mode/card-sync';
+import { getStudioSession } from '../studio-mode/session';
 import type { UsageReporter } from '../host-api/extensions';
 import { markAiProject } from '../project/ai-flag';
 import type { EditorChatEngine } from '../contracts/p3';
@@ -834,7 +836,16 @@ export function mountEditorShell(
   const codeCache = new FrameCache(mediaStore);
   // P2: My library (Creator Pack items), beside My Templates.
   // FX10: AI items belong to the open project; a new project starts empty.
-  const creatorLibrary = new CreatorLibrary(mediaStore, () => engine.state.id);
+  const studioSession = getStudioSession();
+  // In Studio the editor's files are cards in the Library: nothing is shown or offered as JSON (Export project JSON, Open project, Copy AI brief, .json exports).
+  const hideJson = Boolean(studioSession);
+  const creatorLibrary = new CreatorLibrary(
+    mediaStore,
+    () => engine.state.id,
+    // Studio: the AI cards live in the person's cloud (the One Library), one card per build / Import code
+    studioSession ? studioCardSync(studioSession.meta.id) : undefined,
+  );
+  void creatorLibrary.ready.then(() => creatorLibrary.syncNow());
   engine.on('state:changed', (event) => {
     if (event.reason === 'load') creatorLibrary.rescope();
   });
@@ -3838,6 +3849,10 @@ export function mountEditorShell(
         action?.();
       });
   }
+  if (getStudioSession()) {
+    for (const id of ['#export-json', '#open-brief', '#open-project-label'])
+      element(id).remove();
+  }
   const input = element<HTMLInputElement>('#import');
   input.disabled = !actions.importProject;
   input.onchange = async () => {
@@ -4318,18 +4333,22 @@ export function mountEditorShell(
             t('code.templateCopy', { name: template.name }),
           ),
       },
-      {
-        id: 'code-template-export',
-        label: t('code.templateExport'),
-        icon: 'export',
-        run: () =>
-          download(
-            new Blob([exportCodeTemplate(template)], {
-              type: 'application/json',
-            }),
-            `${template.name.replace(/[^\w.-]+/g, '-')}.aive-template.json`,
-          ),
-      },
+      ...(hideJson
+        ? []
+        : [
+            {
+              id: 'code-template-export',
+              label: t('code.templateExport'),
+              icon: 'export',
+              run: () =>
+                download(
+                  new Blob([exportCodeTemplate(template)], {
+                    type: 'application/json',
+                  }),
+                  `${template.name.replace(/[^\w.-]+/g, '-')}.aive-template.json`,
+                ),
+            },
+          ]),
       {
         id: 'code-template-delete',
         label: t('code.templateDelete'),
@@ -5258,7 +5277,7 @@ export function mountEditorShell(
     insert: (id) => safely(() => insertCreatorItem(id)),
     applyPreset: (id) => applyCreatorPreset(id),
     importPack: () => openCreatorImport(),
-    copyBrief: () => void copyAiBrief(),
+    ...(hideJson ? {} : { copyBrief: () => void copyAiBrief() }),
     motionPreview: (id, slot) => {
       const template = creatorLibrary
         .motionTemplates()
@@ -5283,10 +5302,16 @@ export function mountEditorShell(
           ? duplicateBrief(briefIdOf(id))
           : duplicateCreatorItem(id),
       ),
-    exportItem: (id) =>
-      safely(() =>
-        isBriefId(id) ? exportBrief(briefIdOf(id)) : exportCreatorItem(id),
-      ),
+    ...(hideJson
+      ? {}
+      : {
+          exportItem: (id: string) =>
+            safely(() =>
+              isBriefId(id)
+                ? exportBrief(briefIdOf(id))
+                : exportCreatorItem(id),
+            ),
+        }),
     details: (id) =>
       isBriefId(id) ? briefDetails(briefIdOf(id)) : creatorDetails(id),
     remove: (id) =>
@@ -5582,11 +5607,15 @@ export function mountEditorShell(
       });
       showToast(t('code.duplicated', { name }), 'success');
     },
-    exportItem: (id) => {
-      const item = myLibrary.find(id);
-      const code = item?.layers?.[0]?.code;
-      if (item && code) downloadCode(item.name, code.tier, code.source);
-    },
+    ...(hideJson
+      ? {}
+      : {
+          exportItem: (id: string) => {
+            const item = myLibrary.find(id);
+            const code = item?.layers?.[0]?.code;
+            if (item && code) downloadCode(item.name, code.tier, code.source);
+          },
+        }),
     rename: (id) => {
       const item = myLibrary.find(id);
       if (!item) return;
@@ -6026,36 +6055,40 @@ export function mountEditorShell(
               void creatorLibrary.rename(entry.key, name.trim());
           }),
       },
-      {
-        id: 'creator-export',
-        label: t('creator.exportItem'),
-        icon: 'export',
-        run: () =>
-          download(
-            new Blob(
-              [
-                `${JSON.stringify(
-                  {
-                    format: 'creator-pack',
-                    version: 1,
-                    pack: {
-                      id: entry.packId,
-                      name: entry.packName,
-                      version: entry.packVersion,
-                      author: 'ai',
-                      createdWith: 'claude-chat',
-                    },
-                    items: [entry.item],
-                  },
-                  null,
-                  2,
-                )}\n`,
-              ],
-              { type: 'application/json' },
-            ),
-            `${entry.item.id}.creatorpack.json`,
-          ),
-      },
+      ...(hideJson
+        ? []
+        : [
+            {
+              id: 'creator-export',
+              label: t('creator.exportItem'),
+              icon: 'export',
+              run: () =>
+                download(
+                  new Blob(
+                    [
+                      `${JSON.stringify(
+                        {
+                          format: 'creator-pack',
+                          version: 1,
+                          pack: {
+                            id: entry.packId,
+                            name: entry.packName,
+                            version: entry.packVersion,
+                            author: 'ai',
+                            createdWith: 'claude-chat',
+                          },
+                          items: [entry.item],
+                        },
+                        null,
+                        2,
+                      )}\n`,
+                    ],
+                    { type: 'application/json' },
+                  ),
+                  `${entry.item.id}.creatorpack.json`,
+                ),
+            },
+          ]),
       {
         id: 'creator-delete',
         label: t('code.templateDelete'),
@@ -8584,10 +8617,12 @@ export function mountEditorShell(
   element<HTMLButtonElement>('#theme-menu').onclick = () =>
     cycleThemePreference();
   // T2: Copy AI brief from the main menu.
-  element<HTMLButtonElement>('#open-brief').onclick = () => {
-    element('#app-menu').hidden = true;
-    copyAiBrief();
-  };
+  const openBrief = document.querySelector<HTMLButtonElement>('#open-brief');
+  if (openBrief)
+    openBrief.onclick = () => {
+      element('#app-menu').hidden = true;
+      copyAiBrief();
+    };
   // Q5: Settings › Animations; FINAL2 U1: appearance, keys, offline engines.
   applyMotion(readMotion());
   element<HTMLButtonElement>('#open-settings').onclick = () => {
@@ -9085,6 +9120,34 @@ export function mountEditorShell(
           (sum, scene) => sum + scene.layers.length,
           0,
         );
+        // Phase 1 / M8: every agent build is also a NEW card in this editor's AI category (and so in the cloud);
+        // an earlier build's card stays, it is never replaced.
+        try {
+          const title =
+            (raw.meta as { title?: string } | undefined)?.title?.trim() ||
+            t('plan.built', { count: String(ids.length) });
+          const id = `plan-${codeHash(JSON.stringify(raw))}`;
+          await creatorLibrary.ready;
+          await creatorLibrary.add([
+            {
+              key: `${id}/${id}`,
+              packId: id,
+              packName: { en: title },
+              packVersion: 1,
+              item: {
+                id,
+                name: { en: title },
+                tags: ['plan', 'agent'],
+                type: 'composition',
+                data: raw as unknown as Record<string, unknown>,
+              } as unknown as CreatorEntry['item'],
+              name: title,
+              addedAt: new Date().toISOString(),
+            },
+          ]);
+        } catch {
+          // The scenes are in the project; a card that could not be kept is only missing from the list.
+        }
         return { ok: true, scenes: ids.length, layers, error: '' };
       } catch (error) {
         return {

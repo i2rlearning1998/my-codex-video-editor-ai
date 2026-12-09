@@ -10,6 +10,7 @@ import type { CreatorItem } from '../creator-pack';
 import type { LibraryItem } from './schema';
 import type { FreeCodeMeta } from '../code-layer/runtime-types';
 import type { CodeTemplate } from '../ui/code-templates';
+import type { CardSync } from './card-sync-types';
 
 const INDEX_KEY = 'creator/index.json';
 
@@ -33,6 +34,8 @@ export interface CreatorEntry {
   readonly addedAt: string;
   /** FX10: the project this item belongs to (none: saved before projects). */
   readonly projectId?: string;
+  /** Phase 1 / M8: the card of this item in the One Library (the cloud). Absent in the standalone editor. */
+  readonly cardId?: string;
 }
 
 /** The library id of a creator item (library ids allow no slash). */
@@ -58,8 +61,81 @@ export class CreatorLibrary {
   constructor(
     private readonly store: Promise<MediaStore | null>,
     private readonly scope: () => string = () => '',
+    private readonly sync?: CardSync,
   ) {
     this.ready = this.#load();
+  }
+  /**
+   * Phase 1 / M8: with a cloud, the AI cards live there (one card per build / Import code, never replaced).
+   * This reads this editor's cards into the list, keeps cards of the person's other editors for Import AI
+   * templates, and sends cards made before the cloud was on. A cloud that cannot be reached changes nothing.
+   */
+  async syncNow() {
+    const sync = this.sync;
+    if (!sync) return;
+    try {
+      const mine = await sync.mine();
+      const live = new Set(mine.map((card) => card.id));
+      const project = this.scope();
+      let changed = false;
+      const have = new Set(this.#entries.map((entry) => entry.cardId));
+      const added: CreatorEntry[] = [];
+      for (const card of mine) {
+        if (have.has(card.id)) continue;
+        const entry = (await sync.doc(card.id)) as CreatorEntry;
+        added.push({ ...entry, cardId: card.id, projectId: project });
+      }
+      this.#entries = this.#entries.map((entry) => {
+        if (
+          entry.projectId === project &&
+          entry.cardId &&
+          !live.has(entry.cardId) &&
+          !entry.removed
+        ) {
+          changed = true;
+          return { ...entry, removed: true };
+        }
+        return entry;
+      });
+      const others = (await sync.others(40)).filter(
+        (card) => !have.has(card.id),
+      );
+      for (const card of others) {
+        const entry = (await sync.doc(card.id)) as CreatorEntry;
+        added.push({
+          ...entry,
+          cardId: card.id,
+          projectId: `cloud:${card.videoId}`,
+        });
+      }
+      const local = this.#entries.filter(
+        (entry) =>
+          entry.projectId === project && !entry.cardId && !entry.removed,
+      );
+      if (added.length || changed || local.length) {
+        this.#entries = [...this.#entries, ...added];
+        this.#emit();
+        await this.#save();
+      }
+      for (const entry of local) await this.#push(entry);
+    } catch {
+      /* offline or signed out: the browser copy still works */
+    }
+  }
+  async #push(entry: CreatorEntry) {
+    const sync = this.sync;
+    if (!sync || entry.cardId) return;
+    try {
+      const cardId = await sync.push(entry, entry.name, entry.thumbnail);
+      this.#entries = this.#entries.map((x) =>
+        x === entry || (x.key === entry.key && this.#mine(x) && !x.cardId)
+          ? { ...x, cardId }
+          : x,
+      );
+      await this.#save();
+    } catch {
+      /* kept in the browser; sent again next time */
+    }
   }
   #mine = (entry: CreatorEntry) => entry.projectId === this.scope();
   /** The open project changed: panels read the list again. */
@@ -151,19 +227,27 @@ export class CreatorLibrary {
   async add(entries: readonly CreatorEntry[], replacePack?: string) {
     const keys = new Set(entries.map((entry) => entry.key));
     const project = this.scope();
+    const replaced = (entry: CreatorEntry) =>
+      this.#mine(entry) &&
+      (keys.has(entry.key) ||
+        (replacePack !== undefined && entry.packId === replacePack));
     this.#entries = [
-      ...this.#entries.filter(
-        (entry) =>
-          !(
-            this.#mine(entry) &&
-            (keys.has(entry.key) ||
-              (replacePack !== undefined && entry.packId === replacePack))
-          ),
-      ),
+      ...this.#entries
+        // an older item that has a card in the cloud stays there (never replaced): here it is only hidden
+        .filter((entry) => !replaced(entry) || entry.cardId)
+        .map((entry) =>
+          replaced(entry)
+            ? { ...entry, key: `${entry.key}#${entry.cardId}`, removed: true }
+            : entry,
+        ),
       ...entries.map((entry) => ({ ...entry, projectId: project })),
     ];
     this.#emit();
     await this.#save();
+    for (const entry of this.#entries) {
+      if (keys.has(entry.key) && this.#mine(entry) && !entry.cardId)
+        await this.#push(entry);
+    }
   }
   /** FX10: Duplicate project: its items get a copy owned by `to`. */
   async copyProject(from: string, to: string) {
@@ -183,14 +267,22 @@ export class CreatorLibrary {
     this.#emit();
     await this.#save();
   }
-  remove(key: string) {
-    return this.#update(key, { removed: true });
+  async remove(key: string) {
+    const card = this.find(key)?.cardId;
+    await this.#update(key, { removed: true });
+    if (card) await this.sync?.trash(card).catch(() => undefined);
   }
-  restore(key: string) {
-    return this.#update(key, { removed: false });
+  async restore(key: string) {
+    const card = this.#entries.find(
+      (entry) => entry.key === key && this.#mine(entry),
+    )?.cardId;
+    await this.#update(key, { removed: false });
+    if (card) await this.sync?.restore(card).catch(() => undefined);
   }
-  rename(key: string, name: string) {
-    return this.#update(key, { name });
+  async rename(key: string, name: string) {
+    const card = this.find(key)?.cardId;
+    await this.#update(key, { name });
+    if (card) await this.sync?.rename(card, name).catch(() => undefined);
   }
 
   /** The native kinds as library items (they insert like built-in ones). */

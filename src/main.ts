@@ -42,6 +42,7 @@ import { createProjectFromSettings } from './project/new-project';
 import { initTheme } from './ui/theme';
 import { getStudioSession, studioUserKey } from './studio-mode/session';
 import { core, createCoreCloud } from './studio-mode/core-cloud';
+import { mountTemplatesSync } from './studio-mode/templates-sync';
 import { studioHostApi } from './studio-mode/host';
 import { StudioSaver } from './studio-mode/saver';
 import { writeLink } from './sync/cloud-links';
@@ -588,6 +589,8 @@ if (studio) {
     engine.on('state:changed', () => studioSaver?.schedule());
     // A video that was never saved gets its first Core copy now.
     if (!studio.doc || studioNote) studioSaver.schedule();
+    // My Templates live in the person's cloud too (on by default in Studio), so another editor can import them.
+    mountTemplatesSync({ cloud: coreCloud!, videoId: meta.id });
     mountStudioRoom({
       app: document.querySelector<HTMLElement>('#app')!,
       shell: document.querySelector<HTMLElement>('.editor-shell')!,

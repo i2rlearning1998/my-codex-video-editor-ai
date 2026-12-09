@@ -49,7 +49,8 @@ export interface AiPanelOptions {
   readonly importPack: () => void;
   /** FX10: copy AI templates from the user's other projects into this one. */
   readonly importLibrary?: () => void;
-  readonly copyBrief: () => void;
+  /** Absent in Studio (an editor file is a card there, never text to copy). */
+  readonly copyBrief?: () => void;
   /** A motion item's live hover preview (returns its stop), if any. */
   readonly motionPreview?: (
     id: string,
@@ -234,13 +235,17 @@ export function mountAiPanel(host: HTMLElement, options: AiPanelOptions) {
             },
           ]
         : []),
-      {
-        id: 'ai-copy-brief',
-        label: t('brief.copy'),
-        icon: 'copy',
-        primary: !options.newVideo,
-        run: () => options.copyBrief(),
-      },
+      ...(options.copyBrief
+        ? [
+            {
+              id: 'ai-copy-brief',
+              label: t('brief.copy'),
+              icon: 'copy',
+              primary: !options.newVideo,
+              run: () => options.copyBrief?.(),
+            },
+          ]
+        : []),
       ...(options.importLibrary
         ? [
             {
@@ -368,12 +373,16 @@ export function mountAiPanel(host: HTMLElement, options: AiPanelOptions) {
               icon: 'duplicate',
               run: () => options.duplicate?.(id),
             },
-            {
-              id: 'ai-export',
-              label: t('shelf.export'),
-              icon: 'download',
-              run: () => options.exportItem?.(id),
-            },
+            ...(options.exportItem
+              ? [
+                  {
+                    id: 'ai-export',
+                    label: t('shelf.export'),
+                    icon: 'download',
+                    run: () => options.exportItem?.(id),
+                  },
+                ]
+              : []),
           ]
         : []),
     ],

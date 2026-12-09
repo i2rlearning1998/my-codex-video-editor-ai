@@ -109,12 +109,16 @@ export function mountMyTemplatesPanel(
               icon: 'duplicate',
               run: () => options.duplicate?.(id),
             },
-            {
-              id: 'mine-export',
-              label: t('shelf.export'),
-              icon: 'download',
-              run: () => options.exportItem?.(id),
-            },
+            ...(options.exportItem
+              ? [
+                  {
+                    id: 'mine-export',
+                    label: t('shelf.export'),
+                    icon: 'download',
+                    run: () => options.exportItem?.(id),
+                  },
+                ]
+              : []),
           ]
         : []),
     ],

@@ -5,6 +5,7 @@
 // class and message and a cleaned stack. Saved keys, tokens and query
 // strings are removed; no user media is ever included. The same report is
 // written to console.debug.
+import { getStudioSession } from '../studio-mode/session';
 import { t } from '../i18n';
 import { ProviderError } from '../providers';
 import { iconSvg } from './icons';
@@ -133,6 +134,8 @@ export function diagnosticsButton(
   const button = document.createElement('button');
   button.type = 'button';
   button.className = 'button ghost sm diagnostics-button';
+  // Studio: no technical text to copy; the person just reads the plain error.
+  if (getStudioSession()) button.hidden = true;
   button.dataset.action = 'copy-diagnostics';
   button.innerHTML = `${iconSvg('copy', 14)}<span>${t('diagnostics.copy')}</span>`;
   button.onclick = async (event) => {
