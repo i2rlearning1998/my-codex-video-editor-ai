@@ -15,7 +15,11 @@ try {
   storage = null;
 }
 const studio = readStudioParams(location.search);
-if (studio)
+if (studio && studio.editor !== 'video')
+  void import('./studio-mode/editor-kinds').then((m) =>
+    m.showComingSoon(studio.editor),
+  );
+else if (studio)
   void import('./studio-mode/start').then(async (m) => {
     if (await m.startStudioMode(studio)) await import('./main');
   });
