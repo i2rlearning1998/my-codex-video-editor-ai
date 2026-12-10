@@ -649,6 +649,13 @@ if (studio) {
             locateLayer(shell.session.source.composition.layers, id)?.layer
               .name ?? id,
         })),
+      range: () => {
+        const c = shell.session.source.composition;
+        const r = c.playRange;
+        if (!r) return null;
+        const to = r.end ?? c.duration;
+        return to > r.start ? { from: r.start, to } : null;
+      },
       onSelection: (f) => shell.session.onChange(f),
       room: () => studioRoom(),
       words: {

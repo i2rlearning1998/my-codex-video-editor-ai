@@ -36,6 +36,8 @@ interface BridgeDeps {
   readonly chat: () => Promise<EditorChatEngine | null>;
   readonly selection: () => readonly { id: string; name: string }[];
   readonly sceneId: () => string;
+  /** M14: the time range the person marked on the timeline (in and out), if any. */
+  readonly range?: () => { from: number; to: number } | null;
   /** The open scene (its name is shown on the chip). */
   readonly scene: () => { id: string; name: string };
   readonly onSelection: (listener: () => void) => () => void;
@@ -56,20 +58,35 @@ export function mountChatBridge(d: BridgeDeps): () => void {
   const sendSelection = (force = false) => {
     const items = d.selection().map((s) => ({ id: s.id, name: s.name }));
     const scene = d.scene();
-    const key = JSON.stringify([items, scene]);
+    const range = d.range?.() ?? null;
+    const key = JSON.stringify([items, scene, range]);
     if (!force && key === last) return;
     last = key;
-    post({ sf: 'selection', items, scene });
+    post({ sf: 'selection', items, scene, range });
   };
   const stopSel = d.onSelection(() => sendSelection());
-  const refs = (target: string): SelectionRef[] =>
-    target === 'scene'
+  const refs = (target: string): SelectionRef[] => {
+    const range = d.range?.();
+    if (target === 'range')
+      return range
+        ? [
+            {
+              kind: 'range' as const,
+              id: d.sceneId(),
+              sceneId: d.sceneId(),
+              from: range.from,
+              to: range.to,
+            },
+          ]
+        : [];
+    return target === 'scene'
       ? [{ kind: 'scene' as const, id: d.sceneId() }]
       : d.selection().map((s) => ({
           kind: 'layer' as const,
           id: s.id,
           sceneId: d.sceneId(),
         }));
+  };
   const running = new Map<string, AbortController>();
   const listener = async (e: MessageEvent) => {
     const frame = d.room()?.frameWindow;
@@ -93,7 +110,9 @@ export function mountChatBridge(d: BridgeDeps): () => void {
         post({ sf: 'edit-result', req, ok: false, message: d.words.noChat });
         return;
       }
-      const sel = refs(m.target === 'scene' ? 'scene' : 'layers');
+      const sel = refs(
+        m.target === 'scene' || m.target === 'range' ? m.target : 'layers',
+      );
       if (!sel.length) {
         post({
           sf: 'edit-result',

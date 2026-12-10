@@ -143,11 +143,55 @@ export function resolveSelection(
         .filter((x) => x.startTime < to && x.startTime + x.duration > from);
       out.push({
         scene: sc,
-        text: `RANGE ${from}s to ${to}s in scene ${sc.id}; clips: ${JSON.stringify(clips)}`,
+        text: `RANGE ${from}s to ${to}s in scene ${sc.id}. Change ONLY the clips below (they overlap this time range); do not touch anything else. To change just part of a clip, cut it first. Clips: ${JSON.stringify(clips)}`,
       });
     }
   }
   return out;
+}
+
+/**
+ * M14: with a chosen time range, every command that names a clip or a layer
+ * must touch something that overlaps the range. Whole-scene settings stay out.
+ */
+export function outsideRange(
+  state: DeepReadonly<Project>,
+  commands: readonly unknown[],
+  ranges: readonly { from: number; to: number; sceneId: string }[],
+): string[] {
+  const errors: string[] = [];
+  commands.forEach((c, i) => {
+    const cmd = c as {
+      compositionId?: string;
+      clipId?: string;
+      layerId?: string;
+    };
+    const range = ranges.find((r) => r.sceneId === cmd.compositionId);
+    if (!range) return;
+    const scene = state.compositions.find((x) => x.id === cmd.compositionId);
+    const clips = scene?.tracks.flatMap((t) => t.clips) ?? [];
+    const clip = cmd.clipId
+      ? clips.find((x) => x.id === cmd.clipId)
+      : cmd.layerId
+        ? clips.find((x) => x.layerId === cmd.layerId)
+        : undefined;
+    if (!cmd.clipId && !cmd.layerId) {
+      errors.push(
+        `Command ${i + 1}: it is not about a clip or layer in the chosen time range (${range.from}s to ${range.to}s).`,
+      );
+      return;
+    }
+    if (
+      clip &&
+      !(
+        clip.startTime < range.to && clip.startTime + clip.duration > range.from
+      )
+    )
+      errors.push(
+        `Command ${i + 1}: that clip is outside the chosen time range (${range.from}s to ${range.to}s). Only change clips inside it.`,
+      );
+  });
+  return errors;
 }
 
 /** Checks a proposal: shape, allowed types, scenes, then the editor's validators. */
@@ -155,6 +199,8 @@ export function checkCommands(
   engine: EditorChatDeps['engine'],
   raw: unknown,
   scenes: ReadonlySet<string>,
+  /** M14: when the person chose a time range, edits must stay inside it. */
+  ranges: readonly { from: number; to: number; sceneId: string }[] = [],
 ):
   | { ok: true; commands: EditorCommand[]; summary: string }
   | { ok: false; errors: string[] } {
@@ -174,6 +220,8 @@ export function checkCommands(
         `Command ${i + 1}: "compositionId" must be a selected scene.`,
       );
   });
+  if (!errors.length && ranges.length)
+    errors.push(...outsideRange(engine.state, r.commands, ranges));
   if (errors.length) return { ok: false, errors };
   const commands = r.commands as EditorCommand[];
   try {
@@ -238,6 +286,13 @@ export function createEditorChatEngine(d: EditorChatDeps): EditorChatEngine {
     }
     yield { type: 'state', state: 'thinking' };
     const scenes = new Set(found.map((f) => f.scene.id));
+    const ranges = sel
+      .filter((r) => r.kind === 'range')
+      .map((r) => ({
+        from: r.from ?? 0,
+        to: r.to ?? Number.POSITIVE_INFINITY,
+        sceneId: r.sceneId ?? d.sceneId(),
+      }));
     const max = d.maxContextChars ?? 12000;
     const context = `SELECTION\n${found.map((f) => f.text).join('\n\n')}`.slice(
       0,
@@ -275,7 +330,7 @@ export function createEditorChatEngine(d: EditorChatDeps): EditorChatEngine {
           errors = [(e as Error).message];
           continue;
         }
-        const checked = checkCommands(d.engine, raw, scenes);
+        const checked = checkCommands(d.engine, raw, scenes, ranges);
         if (!checked.ok) {
           errors = checked.errors.slice(0, 20);
           continue;
