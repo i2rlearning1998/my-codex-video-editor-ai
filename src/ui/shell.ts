@@ -521,6 +521,7 @@ export function mountEditorShell(
         </div>
         <div class="app-menu-group" role="group" aria-label="${t('menu.view')}">
           <div class="app-menu-label">${t('menu.view')}</div>
+          <label class="app-menu-mode" role="menuitem">${t('access.label')}<select id="access-mode-menu" class="access-select" aria-label="${t('access.label')}"><option value="edit">${t('access.edit')}</option><option value="comment">${t('access.comment')}</option><option value="view">${t('access.view')}</option></select></label>
           <button type="button" id="open-palette" role="menuitem">${iconSvg('search')}${t('palette.title')}<span class="shortcut-hint">Ctrl+K</span></button>
           <button type="button" id="view-snap" role="menuitemcheckbox" aria-checked="true">${iconSvg('magnet')}${t('timeline.snap')}</button>
           <button type="button" id="view-loop" role="menuitemcheckbox" aria-checked="false">${iconSvg('loop')}${t('player.loop')}</button>
@@ -8526,14 +8527,20 @@ export function mountEditorShell(
     runCommand('new-project', commandContext);
   // M14: Edit, Comment and View modes. The engine refuses changes the mode
   // does not allow; the panels go quiet so it is clear nothing will change.
-  const accessSelect = element<HTMLSelectElement>('#access-mode');
-  accessSelect.onchange = () => {
-    const mode = accessSelect.value as AccessMode;
-    engine.commands.setAccess(mode);
-    document.body.dataset.access = mode;
-    session.setPlaying(false);
-    message(t(`access.note.${mode}`));
-  };
+  const accessSelects = [
+    element<HTMLSelectElement>('#access-mode'),
+    element<HTMLSelectElement>('#access-mode-menu'),
+  ];
+  for (const select of accessSelects) {
+    select.onchange = () => {
+      const mode = select.value as AccessMode;
+      engine.commands.setAccess(mode);
+      for (const other of accessSelects) other.value = mode;
+      document.body.dataset.access = mode;
+      session.setPlaying(false);
+      message(t(`access.note.${mode}`));
+    };
+  }
   element<HTMLButtonElement>('#open-palette').onclick = () =>
     runCommand('palette', commandContext);
   element<HTMLButtonElement>('#open-shortcuts').onclick = () =>
