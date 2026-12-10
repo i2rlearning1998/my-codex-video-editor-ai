@@ -2964,5 +2964,19 @@
   "studio.canvasAdd": "Add to chat",
   "studio.canvasAddTitle": "Add this version of the video to the chat's Canvas, next to the earlier ones",
   "studio.canvasAdded": "Added to the chat's Canvas.",
-  "studio.canvasFailed": "Could not add it to the chat."
+  "studio.canvasFailed": "Could not add it to the chat.",
+  "menu.versions": "Version history",
+  "versions.title": "Version history",
+  "versions.note": "Saved copies of this video. Restoring keeps your current one in the list, so you can come back.",
+  "versions.saveNow": "Save a version now",
+  "versions.empty": "No versions yet. They are saved here while you work.",
+  "versions.restore": "Restore",
+  "versions.restoreConfirm": "Go back to this version? Your current video is saved in the list first.",
+  "versions.rename": "Name",
+  "versions.nameLabel": "Version name",
+  "versions.kind.auto": "Automatic",
+  "versions.kind.manual": "Saved by you",
+  "versions.kind.restore": "Before a restore",
+  "versions.restored": "Version restored",
+  "menu.versionsCommand": "Version history"
 }

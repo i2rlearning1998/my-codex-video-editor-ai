@@ -2964,5 +2964,19 @@
   "studio.canvasAdd": "Chat mein jodo",
   "studio.canvasAddTitle": "Is version ko chat ke Canvas mein purane versions ke baaju mein jodo",
   "studio.canvasAdded": "Chat ke Canvas mein jud gaya.",
-  "studio.canvasFailed": "Chat mein nahi jud paya."
+  "studio.canvasFailed": "Chat mein nahi jud paya.",
+  "menu.versions": "वर्ज़न हिस्ट्री",
+  "versions.title": "वर्ज़न हिस्ट्री",
+  "versions.note": "इस वीडियो की सेव की हुई कॉपियाँ। वापस जाने पर आपका अभी वाला वीडियो भी लिस्ट में रहता है।",
+  "versions.saveNow": "अभी एक वर्ज़न सेव करें",
+  "versions.empty": "अभी कोई वर्ज़न नहीं। काम करते समय यहाँ अपने आप सेव होते हैं।",
+  "versions.restore": "वापस लाएँ",
+  "versions.restoreConfirm": "इस वर्ज़न पर वापस जाएँ? आपका अभी वाला वीडियो पहले लिस्ट में सेव हो जाएगा।",
+  "versions.rename": "नाम दें",
+  "versions.nameLabel": "वर्ज़न का नाम",
+  "versions.kind.auto": "अपने आप",
+  "versions.kind.manual": "आपने सेव किया",
+  "versions.kind.restore": "वापस जाने से पहले",
+  "versions.restored": "वर्ज़न वापस आ गया",
+  "menu.versionsCommand": "वर्ज़न हिस्ट्री"
 }

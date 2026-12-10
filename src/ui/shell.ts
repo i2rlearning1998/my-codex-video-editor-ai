@@ -328,6 +328,7 @@ import { TrainingLog, openTrainingStore } from '../persistence/training-log';
 import { gateControl } from '../ui/feature-gate';
 import type { LibraryItem } from '../library/schema';
 import { openProjectsDialog, type ProjectsApi } from './projects-dialog';
+import { openVersionsDialog, type VersionsApi } from './versions-dialog';
 import { mountNewProjectForm } from './new-project-form';
 import { bindShortcuts } from '../commands/shortcuts';
 import { mountShortcutSheet } from './shortcut-sheet';
@@ -402,6 +403,8 @@ export interface ShellActions {
   exportProject?: () => void;
   importProject?: (file: File) => Promise<void>;
   projects?: ProjectsApi;
+  /** M14: Version history (File menu). */
+  versions?: VersionsApi;
   openExample?: () => void | Promise<void>;
   /** The media byte store (D-004); defaults to OPFS, then IndexedDB. */
   mediaStore?: Promise<MediaStore | null>;
@@ -508,6 +511,7 @@ export function mountEditorShell(
           <div class="app-menu-label">${t('menu.file')}</div>
           <button type="button" id="new-project" role="menuitem">${iconSvg('templates')}${t('project.new')}</button>
           <button type="button" id="open-projects" role="menuitem">${iconSvg('open')}${t('projects.menu')}</button>
+          <button type="button" id="open-versions" role="menuitem" hidden>${iconSvg('open')}${t('menu.versions')}</button>
           <button type="button" id="example" role="menuitem">${iconSvg('open')}${t('action.example')}</button>
           <label class="button" role="menuitem" id="open-project-label">${iconSvg('open')}${t('action.open')}<input id="import" type="file" accept="application/json,.json" /></label>
           <button type="button" id="save" role="menuitem">${iconSvg('save')}${t('action.save')}</button>
@@ -8504,6 +8508,12 @@ export function mountEditorShell(
   }
   element<HTMLButtonElement>('#open-projects').onclick = () =>
     runCommand('projects', commandContext);
+  if (actions.versions) {
+    const versionsApi = actions.versions;
+    const versionsButton = element<HTMLButtonElement>('#open-versions');
+    versionsButton.hidden = false;
+    versionsButton.onclick = () => openVersionsDialog(versionsApi);
+  }
   commandContext.openPalette = palette.open;
   commandContext.openShortcuts = shortcutSheet.open;
   element<HTMLButtonElement>('#new-project').onclick = () =>

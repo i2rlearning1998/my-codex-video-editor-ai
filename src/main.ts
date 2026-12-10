@@ -25,6 +25,7 @@ import {
   IdbBackend,
   ProjectLibrary,
 } from './persistence/projects';
+import { VersionHistory } from './persistence/version-history';
 import { TabGuard } from './persistence/tab-guard';
 import { createExampleProject } from './ui/example';
 import { mountEditorShell } from './ui/shell';
@@ -171,11 +172,14 @@ const thumbNow = () => {
   );
   return canvas ? canvasThumb(canvas) : '';
 };
+// M14: Version history lives in its own small database.
+const versions = new VersionHistory(new IdbBackend('aive-versions'));
 let mirrorTimer: ReturnType<typeof setTimeout> | undefined;
 const mirrorNow = async () => {
   clearTimeout(mirrorTimer);
   try {
     await library.save(engine.state, thumbNow());
+    void versions.auto(engine.state).catch(() => false);
   } catch {
     /* The library is a convenience copy; the main save already happened. */
   }
@@ -348,6 +352,21 @@ const shell = mountEditorShell(
         engine.load(opened.project);
         shell.message(t('project.opened') + opened.note);
       }
+    },
+    versions: {
+      list: () => versions.list(engine.state.id),
+      save: async (label) => {
+        await versions.snapshot(engine.state, label, 'manual', thumbNow());
+      },
+      restore: async (id) => {
+        const project = await versions.restore(id, engine.state);
+        if (!project) throw new Error('Version not found');
+        const opened = openable(project);
+        engine.load(opened.project);
+        shell.message(t('versions.restored') + opened.note);
+      },
+      rename: (id, name) => versions.rename(id, name),
+      remove: (id) => versions.remove(id),
     },
     projects: {
       // FX10: the open project is always in the list, even before its
