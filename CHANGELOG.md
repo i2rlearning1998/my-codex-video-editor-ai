@@ -1,5 +1,14 @@
 # Changelog
 
+## Phase 3 / M14: editor P0 items (10 Dec, branch `phase3-dreamlab-director-editor`)
+
+- Adjust now has 15 sliders (Light, Colour, Detail); GIF export (up to 30 s) and sound-only WAV export in the export dialog.
+- Speed ramp: a clip is cut into pieces that speed up or slow down smoothly; one undo step; refuses when it would run into the next clip.
+- Version history (File menu): automatic and named snapshots, Restore keeps the current video in the list; stored in its own small database.
+- Timeline lane menu: Duplicate track and Delete track (with a warning when it holds clips).
+- Edit / Comment / View modes enforced by the command bus (Comment allows only timeline notes; Undo and Redo only in Edit).
+- Chat edits can be aimed at the chosen time range; commands outside it are refused.
+
 ## Round C5: Website & Brand, Appearance, Features & access, Director and Claude parity (16 Nov)
 
 - The chat card's export now matches the editor's on every frame (scene cuts and scene backgrounds were missing, D-477); FIX7-024 runs as a normal test (D-478); the website header fits a phone again (D-479).
