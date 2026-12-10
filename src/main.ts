@@ -626,29 +626,45 @@ if (studio) {
     engine.on('state:changed', () => studioSaver?.schedule());
     // A video that was never saved gets its first Core copy now.
     if (!studio.doc || studioNote) studioSaver.schedule();
-    // 1 chat = 1 video = 1 editor project: an empty video whose chat already made videos starts with them on the timeline.
-    if (!studio.doc && !studio.params.preview) {
-      void (async () => {
-        try {
-          const id = encodeURIComponent(meta.id);
-          const list = (await (
-            await core('GET', `/v1/studio/videos/${id}/chat-media`)
-          ).json()) as { items: { name: string }[] };
-          const clips: { blob: Blob; name: string }[] = [];
-          for (const item of list.items.slice(0, 6)) {
-            const r = await core(
-              'GET',
-              `/v1/studio/videos/${id}/chat-media/file?name=${encodeURIComponent(item.name)}`,
-            );
-            clips.push({ blob: await r.blob(), name: item.name });
-          }
-          if (clips.length && (await shell.placeChatClips(clips)))
-            studioSaver?.schedule();
-        } catch {
-          // The video simply opens empty; the clips are still in the chat and the Library.
+    // 1 chat = 1 video = 1 editor project: the videos the chat made go onto the timeline (on the first open, and when the chat's
+    // "Open in editor" is pressed while the editor is open). A file already in the project is not placed again.
+    const placeChatMedia = async (): Promise<number> => {
+      try {
+        const id = encodeURIComponent(meta.id);
+        const list = (await (
+          await core('GET', `/v1/studio/videos/${id}/chat-media`)
+        ).json()) as { items: { name: string }[] };
+        const have = new Set(
+          (
+            engine.state.assets as unknown as {
+              metadata?: { fileName?: unknown };
+            }[]
+          ).map((a) => String(a.metadata?.fileName ?? '')),
+        );
+        const clips: { blob: Blob; name: string }[] = [];
+        for (const item of list.items.slice(0, 6)) {
+          if (have.has(item.name)) continue;
+          const r = await core(
+            'GET',
+            `/v1/studio/videos/${id}/chat-media/file?name=${encodeURIComponent(item.name)}`,
+          );
+          clips.push({ blob: await r.blob(), name: item.name });
         }
-      })();
-    }
+        if (clips.length && (await shell.placeChatClips(clips)))
+          studioSaver?.schedule();
+        return clips.length;
+      } catch {
+        // The video simply stays as it is; the clips are still in the chat and the Library.
+        return 0;
+      }
+    };
+    if (!studio.doc && !studio.params.preview) void placeChatMedia();
+    window.addEventListener('message', (event) => {
+      if (event.origin !== location.origin) return;
+      const m = event.data as { sf?: string } | null;
+      if (m?.sf !== 'open-editor') return;
+      void placeChatMedia().then(() => shell.session.setLayout('editor'));
+    });
     // My Templates live in the person's cloud too (on by default in Studio), so another editor can import them.
     mountTemplatesSync({ cloud: coreCloud!, videoId: meta.id });
     // "Your library" (the person's One Library) in the Media panel.

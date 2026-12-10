@@ -9099,10 +9099,18 @@ export function mountEditorShell(
     let placed = 0;
     for (const clip of clips) {
       const asset = await importQuiet(
-        new File([clip.blob], clip.name, { type: clip.blob.type || 'video/mp4' }),
+        new File([clip.blob], clip.name, {
+          type: clip.blob.type || 'video/mp4',
+        }),
       );
       if (!asset) continue;
-      placeAsset(asset as never, { time: at, point: null });
+      // Centred and as large as the picture allows, so a made video fills the canvas height instead of a small corner box.
+      const { width: cw, height: ch } = session.source.composition;
+      placeAsset(asset as never, {
+        time: at,
+        point: [cw / 2, ch / 2],
+        size: Math.min(cw, ch),
+      });
       at += asset.duration && asset.duration > 0 ? asset.duration : 0;
       placed += 1;
     }
