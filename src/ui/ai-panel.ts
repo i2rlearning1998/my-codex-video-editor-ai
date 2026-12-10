@@ -389,7 +389,10 @@ export function mountAiPanel(host: HTMLElement, options: AiPanelOptions) {
     details: options.details,
     remove: options.remove,
     prompt: options.prompt,
-    empty: () => ({ title: t('ai.emptyTitle'), description: t('ai.empty') }),
+    empty: () => ({
+      title: t('ai.emptyTitle'),
+      description: t(options.copyBrief ? 'ai.empty' : 'ai.emptyStudio'),
+    }),
     report: options.report,
     ...(options.toast ? { toast: options.toast } : {}),
   });

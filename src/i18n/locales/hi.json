@@ -2999,5 +2999,6 @@
   "studio.lib.added": "Is video mein jud gaya.",
   "studio.lib.failed": "Wo file nahi judi. Dobara try karo.",
   "studio.lib.loading": "Library khul rahi hai…",
-  "studio.lib.search": "Library mein dhundo"
+  "studio.lib.search": "Library mein dhundo",
+  "ai.emptyStudio": "Abhi yahan kuch nahi hai. AI se video banao, wo yahin dikhegi."
 }

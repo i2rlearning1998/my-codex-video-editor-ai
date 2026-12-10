@@ -5179,7 +5179,8 @@ export function mountEditorShell(
     });
   aiPanel = mountAiPanel(element('#library-ai'), {
     library: creatorLibrary,
-    importLibrary: () => openImportAi(),
+    // Studio: no old standalone "your cloud" pull; what the person keeps lives in the Studio library.
+    ...(hideJson ? {} : { importLibrary: () => openImportAi() }),
     open: (id) => safely(() => openAiComposition(id)),
     // FIX7: the ⋯ menu of an AI card listed in another category.
     menu: (id, x, y) => aiCardMenu(id, x, y),
@@ -5588,7 +5589,7 @@ export function mountEditorShell(
       review,
     );
   const minePanel = mountMyTemplatesPanel(element('#library-mine'), {
-    importLibrary: () => openImportMine(),
+    ...(hideJson ? {} : { importLibrary: () => openImportMine() }),
     library: myLibrary,
     add: (id) => insertMine(id),
     open: (id) => openMineScene(id),

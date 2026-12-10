@@ -2999,5 +2999,6 @@
   "studio.lib.added": "Added to this video.",
   "studio.lib.failed": "Could not add that file. Try again.",
   "studio.lib.loading": "Loading your library…",
-  "studio.lib.search": "Search your library"
+  "studio.lib.search": "Search your library",
+  "ai.emptyStudio": "Nothing here yet. Make a video with AI and it will show up here."
 }
