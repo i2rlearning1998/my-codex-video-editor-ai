@@ -2981,5 +2981,12 @@
   "menu.versionsCommand": "Version history",
   "track.duplicate": "Duplicate {name}",
   "track.delete": "Delete {name}",
-  "track.deleteWarn": "This track has {n} clips. Deleting it removes them too. You can undo with Ctrl+Z."
+  "track.deleteWarn": "This track has {n} clips. Deleting it removes them too. You can undo with Ctrl+Z.",
+  "access.label": "Mode",
+  "access.edit": "Editing",
+  "access.comment": "Commenting",
+  "access.view": "Viewing",
+  "access.note.edit": "Editing: you can change the video.",
+  "access.note.comment": "Commenting: you can leave notes on the timeline, nothing else changes.",
+  "access.note.view": "Viewing: nothing can be changed."
 }

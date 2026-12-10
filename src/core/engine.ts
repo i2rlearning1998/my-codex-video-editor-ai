@@ -231,9 +231,11 @@ export class EditorEngine {
   }
 
   undo(): boolean {
+    if (this.commands.access !== 'edit') return false;
     return this.#restore('undo');
   }
   redo(): boolean {
+    if (this.commands.access !== 'edit') return false;
     return this.#restore('redo');
   }
   #restore(direction: 'undo' | 'redo'): boolean {
@@ -424,7 +426,35 @@ function changedCompositions(
   return ids;
 }
 
+/** M14: who may change the video. Edit: everyone's work; Comment: only notes on the timeline; View: nothing. */
+export type AccessMode = 'edit' | 'comment' | 'view';
+const COMMENT_COMMANDS = new Set([
+  'ADD_MARKER',
+  'UPDATE_MARKER',
+  'DELETE_MARKER',
+]);
+
 export class CommandBus {
+  #access: AccessMode = 'edit';
+  get access(): AccessMode {
+    return this.#access;
+  }
+  setAccess(mode: AccessMode): void {
+    this.#access = mode;
+  }
+  #allow(commands: readonly EditorCommand[]): void {
+    if (this.#access === 'edit') return;
+    if (
+      this.#access === 'comment' &&
+      commands.every((c) => COMMENT_COMMANDS.has(String(c?.type)))
+    )
+      return;
+    throw new Error(
+      this.#access === 'view'
+        ? 'This video is in View mode. Switch to Edit to change it.'
+        : 'Comment mode only allows notes on the timeline. Switch to Edit to change the video.',
+    );
+  }
   /** J3: commands recorded instead of run while `capture` is active. */
   #captured: EditorCommand[] | null = null;
   constructor(
@@ -439,6 +469,7 @@ export class CommandBus {
       this.#captured.push(command);
       return null;
     }
+    this.#allow([command]);
     return this.run([command], label, 'command')[0] ?? null;
   }
   transaction(
@@ -449,6 +480,7 @@ export class CommandBus {
       this.#captured.push(...commands);
       return commands.map(() => null);
     }
+    this.#allow(commands);
     return this.run(commands, label, 'transaction');
   }
   /**

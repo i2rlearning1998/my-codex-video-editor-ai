@@ -2981,5 +2981,12 @@
   "menu.versionsCommand": "वर्ज़न हिस्ट्री",
   "track.duplicate": "{name} की कॉपी बनाएँ",
   "track.delete": "{name} हटाएँ",
-  "track.deleteWarn": "इस ट्रैक में {n} क्लिप हैं। ट्रैक हटाने पर वे भी हट जाएँगी। Ctrl+Z से वापस ला सकते हैं।"
+  "track.deleteWarn": "इस ट्रैक में {n} क्लिप हैं। ट्रैक हटाने पर वे भी हट जाएँगी। Ctrl+Z से वापस ला सकते हैं।",
+  "access.label": "मोड",
+  "access.edit": "एडिट",
+  "access.comment": "कमेंट",
+  "access.view": "सिर्फ़ देखना",
+  "access.note.edit": "एडिट मोड: आप वीडियो बदल सकते हैं।",
+  "access.note.comment": "कमेंट मोड: टाइमलाइन पर नोट छोड़ सकते हैं, और कुछ नहीं बदलेगा।",
+  "access.note.view": "देखने का मोड: कुछ भी बदला नहीं जा सकता।"
 }

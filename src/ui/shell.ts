@@ -328,6 +328,7 @@ import { TrainingLog, openTrainingStore } from '../persistence/training-log';
 import { gateControl } from '../ui/feature-gate';
 import type { LibraryItem } from '../library/schema';
 import { openProjectsDialog, type ProjectsApi } from './projects-dialog';
+import type { AccessMode } from '../core';
 import { openVersionsDialog, type VersionsApi } from './versions-dialog';
 import { mountNewProjectForm } from './new-project-form';
 import { bindShortcuts } from '../commands/shortcuts';
@@ -501,6 +502,7 @@ export function mountEditorShell(
           <button type="button" id="undo" class="icon-button" aria-label="${t('action.undo')}" title="${t('action.undo')} (Ctrl+Z)">${iconSvg('undo')}</button>
           <button type="button" id="redo" class="icon-button" aria-label="${t('action.redo')}" title="${t('action.redo')} (Ctrl+Y)">${iconSvg('redo')}</button>
           <span class="topbar-divider" aria-hidden="true"></span>
+          <select id="access-mode" class="access-select" aria-label="${t('access.label')}" title="${t('access.label')}"><option value="edit">${t('access.edit')}</option><option value="comment">${t('access.comment')}</option><option value="view">${t('access.view')}</option></select>
           <button type="button" id="cloud-sync" class="icon-button" data-state="off" aria-label="${t('cloud.label')}" title="${t('cloud.label')}">${iconSvg('upload')}<span class="cloud-dot" aria-hidden="true"></span></button>
           <button type="button" id="theme-toggle" class="icon-button" aria-label="${t('theme.label')}" title="${t('theme.label')}">${iconSvg('themeDark')}</button>
           <button type="button" id="export" class="primary">${iconSvg('export')}<span class="export-label">${t('action.export')}</span></button>
@@ -8522,6 +8524,16 @@ export function mountEditorShell(
   commandContext.openShortcuts = shortcutSheet.open;
   element<HTMLButtonElement>('#new-project').onclick = () =>
     runCommand('new-project', commandContext);
+  // M14: Edit, Comment and View modes. The engine refuses changes the mode
+  // does not allow; the panels go quiet so it is clear nothing will change.
+  const accessSelect = element<HTMLSelectElement>('#access-mode');
+  accessSelect.onchange = () => {
+    const mode = accessSelect.value as AccessMode;
+    engine.commands.setAccess(mode);
+    document.body.dataset.access = mode;
+    session.setPlaying(false);
+    message(t(`access.note.${mode}`));
+  };
   element<HTMLButtonElement>('#open-palette').onclick = () =>
     runCommand('palette', commandContext);
   element<HTMLButtonElement>('#open-shortcuts').onclick = () =>

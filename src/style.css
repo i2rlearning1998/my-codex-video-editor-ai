@@ -14369,3 +14369,35 @@ html.studio-preview .topbar-end {
 html.studio-preview .timeline-controls {
   justify-content: center;
 }
+
+/* M14: Edit / Comment / View */
+.access-select {
+  height: 32px;
+  border-radius: 8px;
+  border: 1px solid var(--border, #d0d4dc);
+  background: transparent;
+  color: inherit;
+  padding: 0 8px;
+}
+body[data-access='view'] #library-panel,
+body[data-access='view'] #inspector-panel,
+body[data-access='comment'] #library-panel,
+body[data-access='comment'] #inspector-panel {
+  pointer-events: none;
+  opacity: 0.55;
+}
+body[data-access='view']
+  .timeline-controls
+  .transport-clip-tools
+  button:not([data-action='marker']),
+body[data-access='comment']
+  .timeline-controls
+  .transport-clip-tools
+  button:not([data-action='marker']) {
+  pointer-events: none;
+  opacity: 0.5;
+}
+body[data-access='view'] .transport-clip-tools [data-action='marker'] {
+  pointer-events: none;
+  opacity: 0.5;
+}
