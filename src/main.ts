@@ -58,6 +58,8 @@ import {
 import { createEditorChatEngine } from './editor-chat';
 import { locateLayer } from './render/adapter';
 import { mountStudioChrome } from './studio-mode/chrome';
+import { showToast } from './ui/components/toast';
+import { mountUserLibrary } from './studio-mode/user-library';
 import { initAccent } from './ui/accent';
 import { mountTooltips } from './ui/components/tooltip';
 import './style.css';
@@ -645,6 +647,15 @@ if (studio) {
     }
     // My Templates live in the person's cloud too (on by default in Studio), so another editor can import them.
     mountTemplatesSync({ cloud: coreCloud!, videoId: meta.id });
+    // "Your library" (the person's One Library) in the Media panel.
+    const libHost = document.querySelector<HTMLElement>('#studio-user-lib');
+    if (libHost)
+      mountUserLibrary({
+        host: libHost,
+        videoId: meta.id,
+        importFile: shell.importLibraryFile,
+        toast: (text, kind) => showToast(text, kind),
+      });
     mountStudioRoom({
       app: document.querySelector<HTMLElement>('#app')!,
       shell: document.querySelector<HTMLElement>('.editor-shell')!,

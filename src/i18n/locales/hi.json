@@ -2988,5 +2988,16 @@
   "access.view": "सिर्फ़ देखना",
   "access.note.edit": "एडिट मोड: आप वीडियो बदल सकते हैं।",
   "access.note.comment": "कमेंट मोड: टाइमलाइन पर नोट छोड़ सकते हैं, और कुछ नहीं बदलेगा।",
-  "access.note.view": "देखने का मोड: कुछ भी बदला नहीं जा सकता।"
+  "access.note.view": "देखने का मोड: कुछ भी बदला नहीं जा सकता।",
+  "studio.lib.title": "Aapki library",
+  "studio.lib.all": "Sab",
+  "studio.lib.images": "Photos",
+  "studio.lib.videos": "Video",
+  "studio.lib.audio": "Audio",
+  "studio.lib.empty": "Library mein abhi kuch nahi hai. Studio mein jo upload ya banate ho wo yahan dikhta hai.",
+  "studio.lib.add": "Is video mein jodo",
+  "studio.lib.added": "Is video mein jud gaya.",
+  "studio.lib.failed": "Wo file nahi judi. Dobara try karo.",
+  "studio.lib.loading": "Library khul rahi hai…",
+  "studio.lib.search": "Library mein dhundo"
 }

@@ -14409,3 +14409,25 @@ body[data-access='view'] .transport-clip-tools [data-action='marker'] {
   gap: 12px;
   padding: 6px 12px;
 }
+
+/* Studio: "Your library" in the Media panel. */
+.studio-user-lib:empty { display: none; }
+.studio-user-lib { margin: 8px 14px 10px; border: 1px solid var(--border); border-radius: 8px; background: var(--raised); }
+.studio-user-lib-head { width: 100%; text-align: left; padding: 9px 12px; background: none; border: 0; color: var(--text); font: inherit; font-weight: 600; cursor: pointer; border-radius: 8px; }
+.studio-user-lib-head::after { content: '▾'; float: right; color: var(--text-secondary); }
+.studio-user-lib-head[aria-expanded='true']::after { content: '▴'; }
+.studio-user-lib-head:hover { background: var(--hover); }
+.studio-user-lib-body { padding: 0 10px 10px; }
+.studio-user-lib-chips { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 8px; }
+.studio-user-lib-chip { padding: 3px 10px; border-radius: 999px; border: 1px solid var(--border); background: none; color: var(--text-secondary); font: inherit; font-size: 12px; cursor: pointer; }
+.studio-user-lib-chip.on { background: var(--accent-soft); border-color: var(--accent-border); color: var(--text); }
+.studio-user-lib-search { width: 100%; box-sizing: border-box; margin-bottom: 8px; padding: 6px 8px; background: var(--input); border: 1px solid var(--border); border-radius: 6px; color: var(--text); font: inherit; }
+.studio-user-lib-list { display: grid; gap: 4px; max-height: 260px; overflow: auto; }
+.studio-user-lib-row { display: grid; grid-template-columns: 40px 1fr auto; gap: 8px; align-items: center; padding: 4px; background: none; border: 0; border-radius: 6px; color: var(--text); font: inherit; text-align: left; cursor: pointer; }
+.studio-user-lib-row:hover:not(:disabled) { background: var(--hover); }
+.studio-user-lib-row:disabled { opacity: 0.5; }
+.studio-user-lib-thumb { width: 40px; height: 40px; border-radius: 5px; background: var(--input); display: grid; place-items: center; overflow: hidden; color: var(--text-secondary); }
+.studio-user-lib-thumb img { width: 100%; height: 100%; object-fit: cover; }
+.studio-user-lib-name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 13px; }
+.studio-user-lib-row small { color: var(--text-secondary); }
+.studio-user-lib-note { margin: 4px 2px; color: var(--text-secondary); font-size: 12.5px; }

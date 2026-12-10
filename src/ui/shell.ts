@@ -544,7 +544,7 @@ export function mountEditorShell(
         )}<button type="button" class="rail-more" id="rail-more" aria-haspopup="menu" aria-expanded="false" title="${t('library.more')}">${iconSvg('more')}<span class="icon-rail-label">${t('library.more')}</span></button></nav>
       <aside class="library panel" id="library-panel" aria-label="${t('library.title')}">
         <div class="import-row" data-rail-panel="Media" hidden><button type="button" class="button primary" id="import-media" title="${t('media.importButton')}">${iconSvg('export')}${t('library.import')}</button><button type="button" class="button primary import-menu-button" id="import-menu" aria-haspopup="menu" aria-expanded="false" aria-label="${t('code.importMenu')}" title="${t('code.importMenu')}">${iconSvg('chevronDown', 16)}</button><input type="file" id="import-media-input" multiple accept="video/*,audio/*,image/*,.mov,.m4a,.mkv,.svg" hidden /></div>
-        <div class="media-panel" id="media-panel" data-rail-panel="Media" hidden></div><div id="library-extras-Media" class="library-extras extras-empty" data-rail-panel="Media" hidden></div>
+        <div class="studio-user-lib-host" id="studio-user-lib" data-rail-panel="Media" hidden></div><div class="media-panel" id="media-panel" data-rail-panel="Media" hidden></div><div id="library-extras-Media" class="library-extras extras-empty" data-rail-panel="Media" hidden></div>
         <div class="library-placeholder" data-rail-panel="placeholder" hidden><div class="placeholder-icon" aria-hidden="true">${iconSvg('info', 22)}</div><h3 id="library-title">${t('library.assetsTitle')}</h3><p id="library-description">${t('library.assetsDescription')}</p><span class="quiet-tag">${t('library.later')}</span></div>
         <div class="draw-panel" id="draw-panel" hidden></div>
         <div id="library-elements" data-rail-panel="Elements" hidden></div>
@@ -9262,6 +9262,8 @@ export function mountEditorShell(
     session,
     agentBuild,
     placeChatClips,
+    /** Studio: adds a file from the person's library to this video's media. */
+    importLibraryFile: async (file: File) => !!(await importQuiet(file)),
     /**
      * P4 Part 2: what this project holds, by name, for the panel's Asset
      * Library (media files, My Templates, AI compositions). No bytes.

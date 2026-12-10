@@ -2988,5 +2988,16 @@
   "access.view": "Viewing",
   "access.note.edit": "Editing: you can change the video.",
   "access.note.comment": "Commenting: you can leave notes on the timeline, nothing else changes.",
-  "access.note.view": "Viewing: nothing can be changed."
+  "access.note.view": "Viewing: nothing can be changed.",
+  "studio.lib.title": "Your library",
+  "studio.lib.all": "All",
+  "studio.lib.images": "Images",
+  "studio.lib.videos": "Videos",
+  "studio.lib.audio": "Audio",
+  "studio.lib.empty": "Nothing in your library yet. Files you upload or make in Studio show here.",
+  "studio.lib.add": "Add to this video",
+  "studio.lib.added": "Added to this video.",
+  "studio.lib.failed": "Could not add that file. Try again.",
+  "studio.lib.loading": "Loading your library…",
+  "studio.lib.search": "Search your library"
 }
