@@ -2,7 +2,8 @@
 // and what was saved. A person who is not signed in goes to the Studio login; a video that is not theirs (or is gone)
 // gets a plain page, never the editor. Nothing here sends a key or a password.
 import { t } from '../i18n';
-import { core, StudioApiError } from './core-cloud';
+import { core, createCoreCloud, StudioApiError } from './core-cloud';
+import { hydrateMedia } from './media-sync';
 import { EDITOR_KINDS } from './editor-kinds';
 import type { StudioParams } from './params';
 import { setStudioSession, type StudioVideoMeta } from './session';
@@ -123,6 +124,9 @@ export async function startStudioMode(params: StudioParams): Promise<boolean> {
   } catch {
     /* the Core still enforces the space */
   }
+  // The files this video uses come to this browser before the editor opens (so another device never asks to reconnect them).
+  if (doc && !params.preview)
+    await hydrateMedia(doc, createCoreCloud(email)).catch(() => 0);
   setStudioSession({ params, email, meta, doc, rev: meta.rev, quotaBytes });
   return true;
 }

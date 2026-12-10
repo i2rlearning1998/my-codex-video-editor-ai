@@ -26,6 +26,8 @@ export interface SaverOptions {
   /** Asked once when the Core has a newer version: keep this tab's work, or take the newer one. */
   readonly onConflict: () => Promise<'mine' | 'theirs'>;
   readonly delayMs?: number;
+  /** After a successful save (the files of the video are sent here); a failure is retried with the next save. */
+  readonly afterSave?: () => Promise<void>;
 }
 
 export class StudioSaver {
@@ -72,6 +74,19 @@ export class StudioSaver {
       this.#timer = setTimeout(() => void this.flush(), 500);
   }
   #retryScheduled = false;
+  /** The video's files go after the text is safe; a miss is tried again a few times, quietly. */
+  async #sendFiles(attempt: number): Promise<void> {
+    if (!this.o.afterSave) return;
+    try {
+      await this.o.afterSave();
+    } catch {
+      if (attempt < 5)
+        setTimeout(
+          () => void this.#sendFiles(attempt + 1),
+          8_000 * (attempt + 1),
+        );
+    }
+  }
   async #save(): Promise<void> {
     this.#dirty = false;
     const input = this.o.collect();
@@ -86,6 +101,7 @@ export class StudioSaver {
         input,
       );
       this.markSaved(input.document, saved.revision);
+      void this.#sendFiles(0);
       this.o.status(this.#dirty ? 'unsaved' : 'saved');
     } catch (error) {
       this.#dirty = true;

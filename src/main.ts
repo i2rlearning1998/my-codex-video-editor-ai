@@ -60,6 +60,7 @@ import { locateLayer } from './render/adapter';
 import { mountStudioChrome } from './studio-mode/chrome';
 import { showToast } from './ui/components/toast';
 import { mountUserLibrary } from './studio-mode/user-library';
+import { pushMedia } from './studio-mode/media-sync';
 import { initAccent } from './ui/accent';
 import { mountTooltips } from './ui/components/tooltip';
 import './style.css';
@@ -594,6 +595,9 @@ if (studio) {
       videoId: meta.id,
       revision: studio.rev,
       collect,
+      afterSave: async () => {
+        await pushMedia(engine.state, coreCloud!);
+      },
       status: (state, text) =>
         shell.setSaveStatus(
           state,

@@ -14412,6 +14412,7 @@ body[data-access='view'] .transport-clip-tools [data-action='marker'] {
 
 /* Studio: "Your library" in the Media panel. */
 .studio-user-lib:empty { display: none; }
+.panel-body > .studio-user-lib { flex: 0 0 auto !important; height: auto !important; }
 .studio-user-lib { margin: 8px 14px 10px; border: 1px solid var(--border); border-radius: 8px; background: var(--raised); }
 .studio-user-lib-head { width: 100%; text-align: left; padding: 9px 12px; background: none; border: 0; color: var(--text); font: inherit; font-weight: 600; cursor: pointer; border-radius: 8px; }
 .studio-user-lib-head::after { content: '▾'; float: right; color: var(--text-secondary); }
