@@ -28,6 +28,8 @@ import { formatGradient } from '../render/paint';
 import { formatPolygons, type MultiPolygon } from '../render/shapes';
 import { DRAWING_DURATION } from './draw-tool';
 import { trackForNewClip } from './editing';
+import { sortedLanes } from '../core/lanes';
+import { nextTrackName, trackAcceptsLayer, trackTypeForLayer } from '../core/timeline';
 import { placeScene } from './scenes';
 
 const plain = (
@@ -249,6 +251,115 @@ export function addTopLevel(
     } as Command,
   ];
 }
+export interface StackLane {
+  id: string;
+  type: string;
+  order: number;
+  locked: boolean;
+  clips: { startTime: number; duration: number }[];
+}
+/** The scene's lanes top to bottom, in the shape `addTopLevelStacked` keeps up to date. */
+export function stackLanes(
+  composition: RenderSource['composition'],
+): StackLane[] {
+  return sortedLanes(composition.tracks).map((track) => ({
+    id: track.id,
+    type: track.type,
+    order: track.order,
+    locked: track.locked,
+    clips: track.clips.map((clip) => ({
+      startTime: clip.startTime,
+      duration: clip.duration,
+    })),
+  }));
+}
+/**
+ * Template layers keep their stacking. They are placed back to front, each one on a lane ABOVE the lane of the one before
+ * (a free lane that is already there, or a new lane put just above it), so the background is never in front of the text
+ * whatever lanes the scene already had. `reuse` false (Add): every layer gets a new lane, so the template sits on top of
+ * what is there. `lanes` is the scene's lanes top to bottom and is kept up to date here.
+ */
+export function addTopLevelStacked(
+  composition: RenderSource['composition'],
+  lanes: StackLane[],
+  layer: Layer,
+  time: number,
+  prev: number,
+  reuse: boolean,
+  /** A saved clip (My Templates) keeps its own times and settings; its length is `length`. */
+  saved?: { clip: Record<string, unknown>; length: number },
+): { commands: Command[]; lane: number } {
+  const length = saved?.length ?? DRAWING_DURATION;
+  if (!saved) {
+    layer.startTime = time;
+    layer.duration = DRAWING_DURATION;
+  }
+  const end = time + length;
+  const commands: Command[] = [];
+  let lane = -1;
+  if (reuse)
+    for (let i = Math.min(prev, lanes.length) - 1; i >= 0 && lane < 0; i--) {
+      const track = lanes[i]!;
+      if (
+        !track.locked &&
+        trackAcceptsLayer(track.type as never, layer, track.id) &&
+        track.clips.every(
+          (clip) => clip.startTime + clip.duration <= time + 1e-9 || clip.startTime >= end - 1e-9,
+        )
+      )
+        lane = i;
+    }
+  let trackId: string;
+  if (lane >= 0) trackId = lanes[lane]!.id;
+  else {
+    const type = trackTypeForLayer(layer);
+    trackId = newId();
+    lane = Math.min(prev, lanes.length);
+    commands.push(
+      {
+        type: 'CREATE_TRACK',
+        compositionId: composition.id,
+        track: {
+          id: trackId,
+          name: nextTrackName({ tracks: lanes } as never, type),
+          type,
+          order: lanes.length,
+          enabled: true,
+          locked: false,
+          muted: false,
+          clips: [],
+        },
+      } as Command,
+      { type: 'MOVE_TRACK', compositionId: composition.id, trackId, index: lane } as Command,
+    );
+    lanes.splice(lane, 0, { id: trackId, type, order: lane, locked: false, clips: [] });
+  }
+  lanes[lane]!.clips.push({ startTime: time, duration: length });
+  commands.push({ type: 'CREATE_LAYER', compositionId: composition.id, parentId: null, layer } as Command);
+  commands.push({
+    type: 'CREATE_CLIP',
+    compositionId: composition.id,
+    trackId,
+    clip: saved
+      ? saved.clip
+      : {
+          id: newId(),
+          name: layer.name,
+          layerId: layer.id,
+          assetId: layer.assetId ?? null,
+          startTime: time,
+          duration: DRAWING_DURATION,
+          sourceIn: 0,
+          sourceOut: DRAWING_DURATION,
+          enabled: true,
+          speed: 1,
+          transitionMetadata: {},
+          effectMetadata: {},
+          metadata: {},
+        },
+  } as Command);
+  return { commands, lane };
+}
 /** Several layers as one group (so they move together and take one clip). */
 function grouped(layers: Layer[], name: string): Layer {
   if (layers.length === 1) return layers[0]!;
@@ -455,7 +566,7 @@ export function libraryCommands(
               )
             : [];
         // Clips are placed against the scene as it will be after removals.
-        let target = (
+        const target = (
           mode === 'replace'
             ? {
                 ...composition,
@@ -469,11 +580,13 @@ export function libraryCommands(
               }
             : composition
         ) as RenderSource['composition'];
+        // Back to front, each on a lane above the one before (see addTopLevelStacked): the template keeps its own stacking.
+        const lanes = stackLanes(target);
+        let prev = lanes.length;
         for (const layer of layers) {
-          const added = addTopLevel(target, layer, time);
-          commands.push(...added);
-          // Later layers see the tracks the earlier ones created or used.
-          target = applyTracks(target, added);
+          const placed = addTopLevelStacked(target, lanes, layer, time, mode === 'add' ? 0 : prev, mode === 'replace');
+          commands.push(...placed.commands);
+          prev = placed.lane;
         }
         return {
           label: mode === 'replace' ? 'Replace with template' : 'Add template',

@@ -9090,6 +9090,23 @@ export function mountEditorShell(
     refresh(true);
   });
 
+  // Studio: the videos this video's chat already made are put on the timeline, one after the other (1 chat = 1 video = 1 editor project).
+  const placeChatClips = async (
+    clips: { blob: Blob; name: string }[],
+  ): Promise<number> => {
+    let at = 0;
+    let placed = 0;
+    for (const clip of clips) {
+      const asset = await importQuiet(
+        new File([clip.blob], clip.name, { type: clip.blob.type || 'video/mp4' }),
+      );
+      if (!asset) continue;
+      placeAsset(asset as never, { time: at, point: null });
+      at += asset.duration && asset.duration > 0 ? asset.duration : 0;
+      placed += 1;
+    }
+    return placed;
+  };
   // STUDIO BF-7 / BF-8: what the agent's build run asks of this open editor (see studio-mode/agent-build.ts).
   const agentBuild = {
     importPlan: async (
@@ -9244,6 +9261,7 @@ export function mountEditorShell(
   return {
     session,
     agentBuild,
+    placeChatClips,
     /**
      * P4 Part 2: what this project holds, by name, for the panel's Asset
      * Library (media files, My Templates, AI compositions). No bytes.

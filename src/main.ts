@@ -620,6 +620,29 @@ if (studio) {
     engine.on('state:changed', () => studioSaver?.schedule());
     // A video that was never saved gets its first Core copy now.
     if (!studio.doc || studioNote) studioSaver.schedule();
+    // 1 chat = 1 video = 1 editor project: an empty video whose chat already made videos starts with them on the timeline.
+    if (!studio.doc && !studio.params.preview) {
+      void (async () => {
+        try {
+          const id = encodeURIComponent(meta.id);
+          const list = (await (
+            await core('GET', `/v1/studio/videos/${id}/chat-media`)
+          ).json()) as { items: { name: string }[] };
+          const clips: { blob: Blob; name: string }[] = [];
+          for (const item of list.items.slice(0, 6)) {
+            const r = await core(
+              'GET',
+              `/v1/studio/videos/${id}/chat-media/file?name=${encodeURIComponent(item.name)}`,
+            );
+            clips.push({ blob: await r.blob(), name: item.name });
+          }
+          if (clips.length && (await shell.placeChatClips(clips)))
+            studioSaver?.schedule();
+        } catch {
+          // The video simply opens empty; the clips are still in the chat and the Library.
+        }
+      })();
+    }
     // My Templates live in the person's cloud too (on by default in Studio), so another editor can import them.
     mountTemplatesSync({ cloud: coreCloud!, videoId: meta.id });
     mountStudioRoom({

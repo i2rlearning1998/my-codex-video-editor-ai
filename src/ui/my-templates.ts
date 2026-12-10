@@ -14,9 +14,10 @@ import type {
 } from '../core';
 import { createComposition } from '../core';
 import type { RenderSource } from '../render/adapter';
-import { trackForNewClip } from './editing';
+import { drawOrder } from '../core/lanes';
 import {
-  applyTracks,
+  addTopLevelStacked,
+  stackLanes,
   type LibraryInsert,
   type TemplateMode,
 } from './library-insert';
@@ -272,33 +273,32 @@ export function myTemplateCommands(
       for (const clip of track.clips) if (clip.layerId === layerId) return clip;
     return null;
   };
-  for (const layer of copy.layers) {
+  // Back to front, each on a lane above the one before: the saved scene keeps its own stacking (see addTopLevelStacked).
+  const lanes = stackLanes(target);
+  let prev = lanes.length;
+  for (const layer of drawOrder(copy)) {
     const clip = clipOf(layer.id);
     const start = clip?.startTime ?? layer.startTime;
     const length = clip?.duration ?? layer.duration;
-    const placed = trackForNewClip(target, layer, start, start + length);
-    const added: Command[] = [
-      ...placed.commands,
-      {
-        type: 'CREATE_LAYER',
-        compositionId: composition.id,
-        parentId: null,
-        layer,
-      } as Command,
-    ];
+    let saved: { clip: Record<string, unknown>; length: number } | undefined;
     if (clip) {
       const metadata = { ...(clip.metadata as Record<string, unknown>) };
       delete metadata.linkId;
       delete metadata.detachedFrom;
-      added.push({
-        type: 'CREATE_CLIP',
-        compositionId: composition.id,
-        trackId: placed.trackId,
-        clip: { ...clip, metadata },
-      } as Command);
+      saved = { clip: { ...clip, metadata }, length };
     }
-    commands.push(...added);
-    target = applyTracks(target, added);
+    const placed = addTopLevelStacked(
+      target,
+      lanes,
+      layer,
+      start,
+      mode === 'add' ? 0 : prev,
+      mode === 'replace',
+      saved ?? { clip: null as never, length },
+    );
+    if (!clip) placed.commands.pop();
+    commands.push(...placed.commands);
+    prev = placed.lane;
   }
   return {
     label: mode === 'replace' ? 'Replace with template' : 'Add template',
