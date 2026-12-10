@@ -14,6 +14,7 @@ import {
   transitionTiles,
 } from './right-panel/transition-tiles';
 import { libraryFx } from './library-fx';
+import { applySpeedRamp, rampControls } from './speed-ramp';
 import { transitionFocus } from './transition-focus';
 import {
   sceneTransitionLimit,
@@ -1226,6 +1227,14 @@ export function mountRightPanel(
       list,
       // FINAL3 A3: a nested clip's speed scales its inner time only.
       ...(nestedSelected(session) ? [] : [toggle('reverse'), toggle('freeze')]),
+      // M14: speed ramp (one clip, cut into pieces that speed up or slow down).
+      ...(clips.length === 1 && !nestedSelected(session)
+        ? [
+            rampControls(t, (from, to, ease) =>
+              safely(() => applySpeedRamp(engine, session, from, to, ease)),
+            ),
+          ]
+        : []),
     ];
   };
   const animate = () => {
