@@ -2978,5 +2978,8 @@
   "versions.kind.manual": "Saved by you",
   "versions.kind.restore": "Before a restore",
   "versions.restored": "Version restored",
-  "menu.versionsCommand": "Version history"
+  "menu.versionsCommand": "Version history",
+  "track.duplicate": "Duplicate {name}",
+  "track.delete": "Delete {name}",
+  "track.deleteWarn": "This track has {n} clips. Deleting it removes them too. You can undo with Ctrl+Z."
 }

@@ -6819,6 +6819,10 @@ export function mountEditorShell(
     'timeline-command',
     timelineCommand,
   );
+  element('#timeline-foundation').addEventListener(
+    'timeline-message',
+    (event) => message(String((event as CustomEvent<string>).detail)),
+  );
   // R5: the timeline menu's Save to My Templates.
   element('#timeline-foundation').addEventListener(
     'timeline-save-mine',

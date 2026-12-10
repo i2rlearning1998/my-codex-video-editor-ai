@@ -1,3 +1,5 @@
+import { duplicateTrack, deleteTrack, trackClipCount } from './track-actions';
+import { confirmDialog } from './components/modal';
 import { isReservedMarker, nestedInfo } from '../core';
 import { selectedNested } from './nest-ui';
 import { commands } from '../commands/registry';
@@ -2528,6 +2530,54 @@ export function mountTimeline(
           );
           break;
         }
+        case 'track-duplicate':
+          if (id) {
+            menu.hidden = true;
+            try {
+              duplicateTrack(engine, session, id);
+            } catch (error) {
+              root.dispatchEvent(
+                new CustomEvent('timeline-message', {
+                  detail: String(
+                    error instanceof Error ? error.message : error,
+                  ),
+                  bubbles: true,
+                }),
+              );
+            }
+          }
+          return;
+        case 'track-delete':
+          if (id) {
+            menu.hidden = true;
+            const trackId = id;
+            void (async () => {
+              const count = trackClipCount(session, trackId);
+              if (
+                count > 0 &&
+                !(await confirmDialog(t('track.deleteWarn', { n: count }), {
+                  titleText: t('track.delete'),
+                  confirmLabel: t('track.delete'),
+                  cancelLabel: t('action.cancel'),
+                  danger: true,
+                }))
+              )
+                return;
+              try {
+                deleteTrack(engine, session, trackId);
+              } catch (error) {
+                root.dispatchEvent(
+                  new CustomEvent('timeline-message', {
+                    detail: String(
+                      error instanceof Error ? error.message : error,
+                    ),
+                    bubbles: true,
+                  }),
+                );
+              }
+            })();
+          }
+          return;
         case 'track-up':
         case 'track-down': {
           const tracks = [...session.source.composition.tracks].sort(
@@ -4022,6 +4072,8 @@ export function mountTimeline(
     items.push(
       item(t('lane.moveUp', name), 'track-up', !sameGroup(index - 1)),
       item(t('lane.moveDown', name), 'track-down', !sameGroup(index + 1)),
+      item(t('track.duplicate', name), 'track-duplicate'),
+      item(t('track.delete', name), 'track-delete', track.locked),
     );
     return items;
   };
