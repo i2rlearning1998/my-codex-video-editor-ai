@@ -435,25 +435,13 @@ const COMMENT_COMMANDS = new Set([
 ]);
 
 export class CommandBus {
-  #access: AccessMode = 'edit';
+  // Closures (not private fields), so a wrapper made with Object.create(bus)
+  // (the nested-scene view) reaches the same state.
+  readonly setAccess: (mode: AccessMode) => void;
+  readonly getAccess: () => AccessMode;
+  readonly allow: (commands: readonly EditorCommand[]) => void;
   get access(): AccessMode {
-    return this.#access;
-  }
-  setAccess(mode: AccessMode): void {
-    this.#access = mode;
-  }
-  #allow(commands: readonly EditorCommand[]): void {
-    if (this.#access === 'edit') return;
-    if (
-      this.#access === 'comment' &&
-      commands.every((c) => COMMENT_COMMANDS.has(String(c?.type)))
-    )
-      return;
-    throw new Error(
-      this.#access === 'view'
-        ? 'This video is in View mode. Switch to Edit to change it.'
-        : 'Comment mode only allows notes on the timeline. Switch to Edit to change the video.',
-    );
+    return this.getAccess();
   }
   /** J3: commands recorded instead of run while `capture` is active. */
   #captured: EditorCommand[] | null = null;
@@ -463,13 +451,32 @@ export class CommandBus {
       label: string,
       kind: 'command' | 'transaction',
     ) => readonly JsonValue[],
-  ) {}
+  ) {
+    let access: AccessMode = 'edit';
+    this.setAccess = (mode) => {
+      access = mode;
+    };
+    this.getAccess = () => access;
+    this.allow = (commands) => {
+      if (access === 'edit') return;
+      if (
+        access === 'comment' &&
+        commands.every((c) => COMMENT_COMMANDS.has(String(c?.type)))
+      )
+        return;
+      throw new Error(
+        access === 'view'
+          ? 'This video is in View mode. Switch to Edit to change it.'
+          : 'Comment mode only allows notes on the timeline. Switch to Edit to change the video.',
+      );
+    };
+  }
   execute(command: EditorCommand, label: string = command.type): JsonValue {
     if (this.#captured) {
       this.#captured.push(command);
       return null;
     }
-    this.#allow([command]);
+    this.allow([command]);
     return this.run([command], label, 'command')[0] ?? null;
   }
   transaction(
@@ -480,7 +487,7 @@ export class CommandBus {
       this.#captured.push(...commands);
       return commands.map(() => null);
     }
-    this.#allow(commands);
+    this.allow(commands);
     return this.run(commands, label, 'transaction');
   }
   /**

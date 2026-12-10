@@ -44,4 +44,14 @@ describe('[M14] Edit, Comment and View modes', () => {
     expect(comp(e).markers).toHaveLength(1);
     void id;
   });
+
+  it('works through a wrapper made with Object.create (nested scene view)', () => {
+    const e = new EditorEngine(createProject());
+    const wrapper = Object.create(e.commands) as typeof e.commands;
+    wrapper.setAccess('view');
+    expect(e.commands.access).toBe('view');
+    expect(() =>
+      e.commands.execute({ type: 'SET_PROJECT_NAME', name: 'No' }),
+    ).toThrow(/View mode/);
+  });
 });
