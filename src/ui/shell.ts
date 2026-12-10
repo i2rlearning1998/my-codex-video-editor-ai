@@ -731,6 +731,14 @@ export function mountEditorShell(
   // in place. A failed download never blocks: the layer stays, a toast
   // offers Retry.
   const catalog = hostApi().library.catalog;
+  // What the owner publishes shows up in a tab that is already open: the catalog is asked again when the tab comes back into view
+  // and once a minute while it is visible (an unchanged catalog costs one tiny "not modified" answer).
+  const askCatalogAgain = () => {
+    if (document.visibilityState === 'visible') void catalog.refresh();
+  };
+  document.addEventListener('visibilitychange', askCatalogAgain);
+  window.addEventListener('focus', askCatalogAgain);
+  window.setInterval(askCatalogAgain, 60_000);
   frames.posterOf = (assetId) => {
     const asset = (
       session.source.assets as unknown as readonly {
