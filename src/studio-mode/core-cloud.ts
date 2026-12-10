@@ -39,15 +39,23 @@ export async function core(
   init: { body?: BodyInit; headers?: Record<string, string> } = {},
 ): Promise<Response> {
   let response: Response;
-  try {
-    response = await fetch(path, {
-      method,
-      credentials: 'same-origin',
-      headers: { ...CSRF, ...init.headers },
-      ...(init.body !== undefined ? { body: init.body } : {}),
-    });
-  } catch {
-    throw new StudioApiError(0, 'network', t('studio.offline'));
+  const once = async () => {
+    try {
+      return await fetch(path, {
+        method,
+        credentials: 'same-origin',
+        headers: { ...CSRF, ...init.headers },
+        ...(init.body !== undefined ? { body: init.body } : {}),
+      });
+    } catch {
+      throw new StudioApiError(0, 'network', t('studio.offline'));
+    }
+  };
+  response = await once();
+  // A busy moment (429) on a plain read is retried quietly once, so the person never sees an error for it.
+  if (response.status === 429 && method === 'GET') {
+    await new Promise((done) => setTimeout(done, 2500));
+    response = await once();
   }
   if (response.ok) return response;
   let code = 'error';

@@ -628,6 +628,8 @@ if (studio) {
       videoId: meta.id,
       onClose: () => shell.session.setLayout('editor'),
     });
+    // A reload in the Agent room restored the layout before the panel existed: open it now.
+    if (shell.session.layout === 'ai') studioRoom()?.open();
     // Chat editing: what is selected goes to the chat panel, and a request from it becomes a proposal the person applies (one undo step).
     const studioChat = createEditorChatEngine({
       engine,

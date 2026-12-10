@@ -2487,6 +2487,9 @@ export function mountEditorShell(
         String(button.dataset.layoutChoice === session.layout),
       );
     if (session.layout === shownLayout) return;
+    // Studio: the chat panel mounts a moment after the editor starts (main.ts). Until then do nothing and never fall
+    // into the old stand-alone AI mode (the Director): main.ts opens the room as soon as the panel exists.
+    if (getStudioSession() && !studioRoom()) return;
     shownLayout = session.layout;
     // Studio: the second tab is the Agent room. The editor stays as it is (no AI-layout class, no Director); the chat
     // panel slides in beside it, and the editor lays itself out by its own, narrower width.
@@ -9056,6 +9059,11 @@ export function mountEditorShell(
       }
       await leave();
     };
+    // Studio saves every change to the Studio by itself (and beforeLeave sends the last one): no "Save to your cloud?".
+    if (getStudioSession()) {
+      void leave();
+      return;
+    }
     const settings = cloudSync.settings();
     if (settings.on && cloudSync.status() !== 'syncing') {
       void sendThenLeave();
