@@ -502,7 +502,6 @@ export function mountEditorShell(
           <button type="button" id="undo" class="icon-button" aria-label="${t('action.undo')}" title="${t('action.undo')} (Ctrl+Z)">${iconSvg('undo')}</button>
           <button type="button" id="redo" class="icon-button" aria-label="${t('action.redo')}" title="${t('action.redo')} (Ctrl+Y)">${iconSvg('redo')}</button>
           <span class="topbar-divider" aria-hidden="true"></span>
-          <select id="access-mode" class="access-select" aria-label="${t('access.label')}" title="${t('access.label')}"><option value="edit">${t('access.edit')}</option><option value="comment">${t('access.comment')}</option><option value="view">${t('access.view')}</option></select>
           <button type="button" id="cloud-sync" class="icon-button" data-state="off" aria-label="${t('cloud.label')}" title="${t('cloud.label')}">${iconSvg('upload')}<span class="cloud-dot" aria-hidden="true"></span></button>
           <button type="button" id="theme-toggle" class="icon-button" aria-label="${t('theme.label')}" title="${t('theme.label')}">${iconSvg('themeDark')}</button>
           <button type="button" id="export" class="primary">${iconSvg('export')}<span class="export-label">${t('action.export')}</span></button>
@@ -8527,10 +8526,7 @@ export function mountEditorShell(
     runCommand('new-project', commandContext);
   // M14: Edit, Comment and View modes. The engine refuses changes the mode
   // does not allow; the panels go quiet so it is clear nothing will change.
-  const accessSelects = [
-    element<HTMLSelectElement>('#access-mode'),
-    element<HTMLSelectElement>('#access-mode-menu'),
-  ];
+  const accessSelects = [element<HTMLSelectElement>('#access-mode-menu')];
   for (const select of accessSelects) {
     select.onchange = () => {
       const mode = select.value as AccessMode;
