@@ -7,6 +7,6 @@ it('FX compiled ES library runs with identical bytes in Node main and Worker', (
       timeout: 25000,
     }),
   );
-  expect(result.items).toBe(101);
+  expect(result.items).toBe(111);
   expect(result.parity).toContain('identical bytes');
 }, 30000);

@@ -14,6 +14,7 @@ import {
 } from '../media';
 import { decodeGif, type GifFrames } from '../media/gif';
 import { mixdown } from './mixdown';
+import { encodeWav } from './wav';
 import {
   usedAssetIds,
   validateSettings,
@@ -49,6 +50,8 @@ export interface ExportResult {
 const MIME: Record<ExportContainer, string> = {
   mp4: 'video/mp4',
   webm: 'video/webm',
+  gif: 'image/gif',
+  wav: 'audio/wav',
 };
 
 /** Reads an asset's bytes, restoring its MIME type (OPFS files lose it). */
@@ -210,6 +213,20 @@ export function startExport(
       settings.end,
     );
     if (cancelled) return null;
+    if (settings.kind === 'audio') {
+      // M14: sound only. No picture is drawn and no worker starts.
+      if (!audio) throw new Error('There is no sound in this range to export');
+      deps.onPhase?.('encoding');
+      const wav = encodeWav(audio.channels, audio.sampleRate);
+      deps.onProgress({ done: 1, total: 1 });
+      return {
+        container: 'wav',
+        videoCodec: '',
+        audioCodec: 'pcm',
+        fileName: `${settings.fileName}.wav`,
+        file: new Blob([wav as BlobPart], { type: MIME.wav }),
+      };
+    }
     deps.onPhase?.('encoding');
     const job: ExportJob = {
       id: crypto.randomUUID(),

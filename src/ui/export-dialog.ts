@@ -20,6 +20,9 @@ import {
   remainingSeconds,
   resolutionSize,
   type ExportSettings,
+  gifSettings,
+  audioSettings,
+  type ExportKind,
 } from '../export/settings';
 import type { AudioDecoder, MediaStore } from '../media';
 import { formatDuration, formatNumber, t } from '../i18n';
@@ -92,6 +95,11 @@ export function openExportDialog(options: ExportDialogOptions) {
               : ''
           }
           <p class="export-format" id="export-scenes-note" role="note"${joinError ? '' : ' hidden'}>${joinError}</p>
+          ${field(
+            'export-kind',
+            t('export.kind'),
+            `<select id="export-kind"><option value="video">${t('export.kind.video')}</option><option value="gif">${t('export.kind.gif')}</option><option value="audio">${t('export.kind.audio')}</option></select>`,
+          )}
           ${field(
             'export-resolution',
             t('export.quality'),
@@ -194,6 +202,7 @@ export function openExportDialog(options: ExportDialogOptions) {
       }),
     );
   const inputs = {
+    kind: find<HTMLSelectElement>('export-kind'),
     resolution: find<HTMLSelectElement>('export-resolution'),
     container: find<HTMLSelectElement>('export-container'),
     fps: find<HTMLSelectElement>('export-fps'),
@@ -206,6 +215,12 @@ export function openExportDialog(options: ExportDialogOptions) {
   const show = () => {
     inputs.resolution.value = String(resolution);
     inputs.container.value = settings.container ?? 'auto';
+    inputs.kind.value = settings.kind ?? 'video';
+    // GIF and sound-only exports fix their own size and rate.
+    const plain = (settings.kind ?? 'video') === 'video';
+    inputs.resolution.disabled = !plain;
+    inputs.container.disabled = !plain;
+    inputs.fps.disabled = !plain;
     inputs.fps.value = String(settings.fps);
     syncNumberField(root, 'export-start', settings.start);
     syncNumberField(root, 'export-end', settings.end);
@@ -251,19 +266,44 @@ export function openExportDialog(options: ExportDialogOptions) {
     note.textContent = notes.join(' ');
     return { start, end };
   };
-  const read = (): ExportSettings => ({
-    ...resolutionSize(composition, resolution),
-    fps: Number(inputs.fps.value),
-    quality: 'high',
-    ...clampRange(Number(inputs.start.value), Number(inputs.end.value)),
-    fileName: inputs.name.value,
-    container: inputs.container.value === 'webm' ? 'webm' : 'auto',
-  });
+  const readKind = (): ExportKind =>
+    inputs.kind.value === 'gif' || inputs.kind.value === 'audio'
+      ? inputs.kind.value
+      : 'video';
+  const read = (): ExportSettings => {
+    const base: ExportSettings = {
+      ...resolutionSize(composition, resolution),
+      fps: Number(inputs.fps.value),
+      quality: 'high',
+      ...clampRange(Number(inputs.start.value), Number(inputs.end.value)),
+      fileName: inputs.name.value,
+      container: inputs.container.value === 'webm' ? 'webm' : 'auto',
+    };
+    // M14: a GIF is small and short; a sound-only export has no picture.
+    const kind = readKind();
+    return kind === 'gif'
+      ? gifSettings(base)
+      : kind === 'audio'
+        ? audioSettings(base)
+        : base;
+  };
   // EXP-001: say which format will be written, and why.
   let probe = 0;
   const describeFormat = () => {
     const ticket = ++probe;
     find('export-format').textContent = t('export.format.checking');
+    const kind = settings.kind ?? 'video';
+    if (kind !== 'video') {
+      find('export-format').textContent = t(
+        kind === 'gif' ? 'export.format.gif' : 'export.format.wav',
+        {
+          width: formatNumber(settings.width),
+          height: formatNumber(settings.height),
+        },
+      );
+      find('export-format').dataset.container = kind === 'gif' ? 'gif' : 'wav';
+      return;
+    }
     const forced = settings.container === 'webm';
     void (
       forced
@@ -302,7 +342,12 @@ export function openExportDialog(options: ExportDialogOptions) {
     describeFormat();
     void checkMissing();
   }
-  for (const input of [inputs.resolution, inputs.container, inputs.fps])
+  for (const input of [
+    inputs.kind,
+    inputs.resolution,
+    inputs.container,
+    inputs.fps,
+  ])
     input.onchange = changed;
   const scope = root.querySelector<HTMLSelectElement>('#export-scenes');
   if (scope) {

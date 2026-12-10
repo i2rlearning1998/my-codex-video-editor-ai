@@ -54,6 +54,7 @@ import type { TextMeasurer } from '../render/text-layout';
 import { fitMatrix, frameTimes, type ExportSettings } from './settings';
 import { openMediaStore, type MediaStore } from '../media/store';
 import { gifFrameAt, type GifFrames } from '../media/gif';
+import { GifEncoder } from './gif-encode';
 import { frameKey, pngCodec } from '../code-layer/cache';
 import { cacheKeyOf } from '../code-layer/meta';
 
@@ -85,7 +86,7 @@ export type WorkerMessage =
   | { type: 'progress'; done: number; total: number }
   | {
       type: 'done';
-      container: 'mp4' | 'webm';
+      container: 'mp4' | 'webm' | 'gif';
       videoCodec: string;
       audioCodec: string | null;
       /** OPFS path under aive-media, or the bytes when OPFS is unavailable. */
@@ -265,33 +266,45 @@ export async function renderJob(job: ExportJob, io: RenderIo): Promise<void> {
   // Codecs: MP4 (H.264 + AAC) when the browser can encode it, else WebM (VP9 + Opus).
   const quality = QUALITY[settings.quality];
   // H3: More options can ask for WebM; MP4 still needs both encoders.
+  // M14: a GIF is drawn by the same loop but written by the GIF encoder (no
+  // video track, no sound).
+  const gif =
+    settings.kind === 'gif'
+      ? new GifEncoder(settings.width, settings.height)
+      : null;
   const mp4 =
+    !gif &&
     settings.container !== 'webm' &&
     (await canUseMp4(settings.width, settings.height, settings.fps));
-  const container = mp4 ? 'mp4' : 'webm';
+  const container = gif ? 'gif' : mp4 ? 'mp4' : 'webm';
   const videoCodec = mp4 ? 'avc' : 'vp9';
-  const audioCodec = job.audio ? (mp4 ? 'aac' : 'opus') : null;
+  const audioCodec = job.audio && !gif ? (mp4 ? 'aac' : 'opus') : null;
 
-  const folder = io.opfs === false ? null : await exportsFolder();
+  const folder = gif || io.opfs === false ? null : await exportsFolder();
   const name = `${job.id}.${container}`;
   const handle = folder
     ? await folder.getFileHandle(name, { create: true })
     : null;
   const writable = handle ? await handle.createWritable() : null;
-  const buffer = writable ? null : new BufferTarget();
-  const output = new Output({
-    format: mp4 ? new Mp4OutputFormat() : new WebMOutputFormat(),
-    target: writable
-      ? new StreamTarget(writable as unknown as WritableStream)
-      : buffer!,
-  });
-  const video = new CanvasSource(canvas, { codec: videoCodec, quality });
-  output.addVideoTrack(video, { frameRate: settings.fps });
-  const audio = audioCodec
-    ? new AudioSampleSource({ codec: audioCodec, quality })
+  const buffer = writable || gif ? null : new BufferTarget();
+  const output = gif
+    ? null
+    : new Output({
+        format: mp4 ? new Mp4OutputFormat() : new WebMOutputFormat(),
+        target: writable
+          ? new StreamTarget(writable as unknown as WritableStream)
+          : buffer!,
+      });
+  const video = output
+    ? new CanvasSource(canvas, { codec: videoCodec, quality })
     : null;
-  if (audio) output.addAudioTrack(audio);
-  await output.start();
+  if (output && video) output.addVideoTrack(video, { frameRate: settings.fps });
+  const audio =
+    output && audioCodec
+      ? new AudioSampleSource({ codec: audioCodec, quality })
+      : null;
+  if (output && audio) output.addAudioTrack(audio);
+  await output?.start();
 
   // Audio goes in one-second chunks, interleaved ahead of the video frames.
   let audioAt = 0;
@@ -384,17 +397,22 @@ export async function renderJob(job: ExportJob, io: RenderIo): Promise<void> {
         paint(context, draws.at(-1)!, providers.at(-1)!);
       const timestamp = index / settings.fps;
       await pushAudioUntil(timestamp + 1);
-      await video.add(timestamp, 1 / settings.fps);
+      if (gif)
+        gif.addFrame(
+          context.getImageData(0, 0, settings.width, settings.height).data,
+          100 / settings.fps,
+        );
+      else await video!.add(timestamp, 1 / settings.fps);
       for (const sample of open.splice(0)) sample.close();
       for (const image of codeImages.splice(0)) image.close();
       post({ type: 'progress', done: index + 1, total: times.length });
     }
     await pushAudioUntil(Infinity);
-    await output.finalize();
+    await output?.finalize();
   } catch (error) {
     for (const sample of open.splice(0)) sample.close();
     for (const image of codeImages.splice(0)) image.close();
-    await output.cancel().catch(() => undefined);
+    await output?.cancel().catch(() => undefined);
     if (folder) await folder.removeEntry(name).catch(() => undefined);
     if ((error as { name?: string }).name === 'AbortError') {
       post({ type: 'cancelled' });
@@ -404,12 +422,18 @@ export async function renderJob(job: ExportJob, io: RenderIo): Promise<void> {
   } finally {
     for (const decoder of decoders.values()) decoder.input.dispose();
   }
-  const bytes = buffer?.buffer ?? null;
+  const gifBytes = gif ? gif.finish() : null;
+  const bytes = gifBytes
+    ? (gifBytes.buffer.slice(
+        gifBytes.byteOffset,
+        gifBytes.byteOffset + gifBytes.byteLength,
+      ) as ArrayBuffer)
+    : (buffer?.buffer ?? null);
   post(
     {
       type: 'done',
       container,
-      videoCodec,
+      videoCodec: gif ? 'gif' : videoCodec,
       audioCodec,
       key: handle ? `exports/${name}` : null,
       bytes,

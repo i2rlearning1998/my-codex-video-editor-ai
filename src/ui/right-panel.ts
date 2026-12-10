@@ -1323,10 +1323,29 @@ export function mountRightPanel(
       accordion('adjust-transparency', t('toolbar.transparency'), [
         hooks.build?.('transparency'),
       ]),
+      accordion('adjust-light', t('right.adjust.light'), [
+        ...(
+          [
+            'brightness',
+            'exposure',
+            'contrast',
+            'highlights',
+            'shadows',
+            'whites',
+            'blacks',
+            'fade',
+          ] as const
+        ).map(adjustField),
+      ]),
+      accordion('adjust-colour', t('right.adjust.colour'), [
+        ...(
+          ['saturation', 'vibrance', 'temperature', 'tint', 'hue'] as const
+        ).map(adjustField),
+      ]),
+      accordion('adjust-detail', t('right.adjust.detail'), [
+        adjustField('sharpness'),
+      ]),
       accordion('adjust-colors', t('right.adjust.colors'), [
-        ...(['exposure', 'contrast', 'saturation', 'temperature'] as const).map(
-          adjustField,
-        ),
         blend,
         button(
           'right-adjust-reset',

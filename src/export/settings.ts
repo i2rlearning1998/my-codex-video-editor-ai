@@ -2,7 +2,9 @@ import { playRangeOf } from '../core/time';
 // Export settings and the plans derived from them (EXP-001, EXP-006). Pure: no DOM.
 
 export type ExportQuality = 'low' | 'medium' | 'high';
-export type ExportContainer = 'mp4' | 'webm';
+export type ExportContainer = 'mp4' | 'webm' | 'gif' | 'wav';
+/** M14: what the export makes. Video is the default (mp4 or webm). */
+export type ExportKind = 'video' | 'gif' | 'audio';
 
 export interface ExportPreset {
   readonly id: string;
@@ -71,6 +73,8 @@ export interface ExportSettings {
   readonly fileName: string;
   /** H3: 'webm' forces WebM; otherwise MP4 when the browser can encode it. */
   readonly container?: 'auto' | 'webm';
+  /** M14: 'gif' makes an animated GIF, 'audio' only the sound (WAV). Absent is video. */
+  readonly kind?: ExportKind;
 }
 
 export const MIN_SIZE = 16;
@@ -87,7 +91,7 @@ export function evenSize(value: number): number {
 export function safeFileName(name: string): string {
   const cleaned = name
     .trim()
-    .replace(/\.(mp4|webm|json|png)$/i, '')
+    .replace(/\.(mp4|webm|json|png|gif|wav)$/i, '')
     .replace(/[\\/:*?"<>|\u0000-\u001f]+/g, ' ')
     .replace(/\s+/g, ' ')
     .trim()
@@ -144,16 +148,49 @@ export function defaultSettings(
   };
 }
 
+export const GIF_LONG_SIDE = 640;
+export const GIF_MAX_SECONDS = 30;
+/** M14: the settings of a GIF made from a video's settings: small, 12 frames a second. */
+export function gifSettings(base: ExportSettings): ExportSettings {
+  const scale = Math.min(1, GIF_LONG_SIDE / Math.max(base.width, base.height));
+  return {
+    ...base,
+    kind: 'gif',
+    width: evenSize(base.width * scale),
+    height: evenSize(base.height * scale),
+    fps: 12,
+    container: 'auto',
+  };
+}
+/** M14: the settings of a sound-only export (the picture size does not matter). */
+export function audioSettings(base: ExportSettings): ExportSettings {
+  return { ...base, kind: 'audio' };
+}
+
 /** Throws a plain-language error for settings that cannot be exported. */
 export function validateSettings(
   settings: ExportSettings,
   duration: number,
 ): ExportSettings {
+  const kind = settings.kind ?? 'video';
+  if (kind !== 'video' && kind !== 'gif' && kind !== 'audio')
+    throw new RangeError('The export kind must be video, gif or audio');
   if (!(settings.fps > 0 && settings.fps <= 240))
     throw new RangeError('Frame rate must be between 1 and 240');
+  if (kind === 'gif') {
+    if (settings.fps > 30)
+      throw new RangeError('A GIF can show up to 30 frames a second');
+    if (Math.max(settings.width, settings.height) > 1280)
+      throw new RangeError('A GIF can be up to 1280 pixels on its longer side');
+    if (settings.end - settings.start > GIF_MAX_SECONDS + 1e-9)
+      throw new RangeError(
+        `A GIF can be up to ${GIF_MAX_SECONDS} seconds long: shorten the range`,
+      );
+  }
   if (
-    evenSize(settings.width) !== settings.width ||
-    evenSize(settings.height) !== settings.height
+    kind !== 'audio' &&
+    (evenSize(settings.width) !== settings.width ||
+      evenSize(settings.height) !== settings.height)
   )
     throw new RangeError(
       `Width and height must be even numbers from ${MIN_SIZE} to ${MAX_SIZE}`,

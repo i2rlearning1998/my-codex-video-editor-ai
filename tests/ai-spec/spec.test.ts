@@ -317,8 +317,8 @@ it('rejects duplicate item ids, unknown/incorrect asset slots and external URLs'
   s.assets[0].assetId = 'https://example.com/image.png';
   invalid(s, /assetId/);
 });
-it('validates all 80 pinned FX ids and rejects unknown ids/params/ranges/seeds', () => {
-  expect(fxData).toHaveLength(80);
+it('validates all 90 pinned FX ids and rejects unknown ids/params/ranges/seeds', () => {
+  expect(fxData).toHaveLength(90);
   for (const fx of fxData) {
     const s = base();
     Object.assign(s.scenes[0]!.items[0]!, {
