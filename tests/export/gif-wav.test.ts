@@ -60,7 +60,9 @@ it('LZW reads back exactly, for flat, noisy and table-filling data', () => {
 });
 it('the palette has 256 entries and quantizing keeps colours close', () => {
   expect(gifPalette()).toHaveLength(768);
-  const px = Uint8ClampedArray.from([255, 0, 0, 255, 0, 0, 255, 255, 12, 200, 90, 255, 128, 128, 128, 255]);
+  const px = Uint8ClampedArray.from([
+    255, 0, 0, 255, 0, 0, 255, 255, 12, 200, 90, 255, 128, 128, 128, 255,
+  ]);
   const idx = quantize(px, 2, 2);
   const pal = gifPalette();
   for (let i = 0; i < 4; i++)
